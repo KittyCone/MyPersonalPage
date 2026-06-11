@@ -398,10 +398,12 @@ b  { font-weight: 650; }
 
 /* — About: upright portrait in an inverted trapezoid (wider at top) — */
 .navitem--photo {
-  width: clamp(140px, 11vw, 178px); height: clamp(190px, 14.8vw, 240px);
+  width: clamp(150px, 12vw, 198px); height: clamp(182px, 13.6vw, 226px);
   border: 0; background: transparent;
-  -webkit-clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
-  clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+  /* right trapezoid: left edge slants parallel to the nav line (set precisely
+     in JS), right edge vertical. This is the fallback. */
+  -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 48% 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 48% 100%);
   filter: drop-shadow(0 20px 32px rgba(25, 35, 60, 0.26));
 }
 .navitem--photo.is-active::after { top: 8px; left: 8px; }

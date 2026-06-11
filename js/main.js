@@ -260,6 +260,15 @@
     navPathEl.setAttribute('d', 'M ' + l.S[0] + ' ' + l.S[1] + ' L ' + l.E[0] + ' ' + l.E[1]);
     var nav = document.querySelector('.navline');
     if (nav) nav.style.setProperty('--nsk', navSkewDeg(l).toFixed(2) + 'deg');
+
+    /* About photo = right trapezoid: left edge parallel to the nav line,
+       right edge vertical. The bottom-left inset = height * tan(angle). */
+    var photo = document.querySelector('.navitem--photo');
+    if (photo && photo.offsetWidth) {
+      var off = Math.min(64, photo.offsetHeight * Math.tan(navSkewDeg(l) * Math.PI / 180) / photo.offsetWidth * 100);
+      var cp = 'polygon(0 0, 100% 0, 100% 100%, ' + off.toFixed(1) + '% 100%)';
+      photo.style.clipPath = cp; photo.style.webkitClipPath = cp;
+    }
   }
 
   /* ---------- main loop ---------- */

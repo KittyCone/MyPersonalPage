@@ -73,7 +73,7 @@
     var bars = tallyBars(sec); return bars[0].left + bars[0].w;
   }
   function heroRight(sec) { var h = sec.querySelector('.hero-line'); return h ? rect(h).right : 0; }
-  function panelsOf(sec) { return [].slice.call(sec.querySelectorAll('.metrics, .logo-meta-wrap')); }
+  function panelsOf(sec) { return [].slice.call(sec.querySelectorAll('.metrics, .logo-meta-wrap, .logo-tagline')); }
 
   function syncHud(index) {
     if (index === hudShown) return;

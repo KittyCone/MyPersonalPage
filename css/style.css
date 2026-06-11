@@ -371,9 +371,14 @@ b  { font-weight: 650; }
   transform: skewX(calc(var(--nsk, 0deg) * -1)); transform-origin: center;
 }
 
-/* — Work: solid white résumé cards — */
-.navitem--card { background: var(--surface); border: 1px solid var(--line); box-shadow: 0 18px 38px -28px rgba(25, 35, 60, 0.5); }
-.navitem--card:hover { border-color: var(--accent); }
+/* — Work: soft frosted résumé cards (not stark white) — */
+.navitem--card {
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  border: 1px solid rgba(223, 228, 238, 0.85);
+  box-shadow: 0 14px 30px -30px rgba(25, 35, 60, 0.3);
+}
+.navitem--card:hover { border-color: var(--accent); background: rgba(255, 255, 255, 0.62); }
 .navitem--card .navitem-inner b { font-size: 0.86rem; font-weight: 680; line-height: 1.16; letter-spacing: -0.01em; }
 .navitem--card .navitem-inner > span { font-size: 0.64rem; color: var(--ink-soft); line-height: 1.35; }
 .navitem--card .navitem-m { margin-top: 4px; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.02em; color: var(--accent-deep); }

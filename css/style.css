@@ -46,12 +46,13 @@
      Stroke ground positions (vb): 0 / 81 / 146 / 254, width ~50.
      These numbers come from tracing the user's own logotype. */
   --ms: 0.55px;
-  --rail-x: clamp(230px, 26vw, 440px);
+  /* rail = mark left edge; mark (320 vb wide) sits dead-center */
+  --rail-x: calc(50vw - 160 * var(--ms));
   --bar-w: calc(38 * var(--ms));
   --bar-h: clamp(110px, 20vh, 200px);
   --bar-skew: -8deg;
   --hero-skew: -8deg;
-  --hero-gap: clamp(28px, 3vw, 52px);
+  --hero-gap: clamp(22px, 2.2vw, 40px);
 
   --font-sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Plex Mono', 'Courier New', monospace;
@@ -326,9 +327,10 @@ b  { font-weight: 650; color: var(--accent-deep); }
     position: absolute;
     top: 50%;
     transform: translateY(-50%) skewX(var(--hero-skew));
-    font-size: clamp(2.8rem, 7.6vw, 7rem);
+    font-size: clamp(2.5rem, 6.4vw, 6.6rem);
     text-align: left;
   }
+  .chapter[data-count="3"] .hero-line { font-size: clamp(2.3rem, 5.6vw, 6rem); }
   /* hero starts right after the k-th stroke's ground (vb right edges) */
   .chapter[data-count="1"] .hero-line { left: calc(var(--rail-x) + 50  * var(--ms) + var(--hero-gap)); }
   .chapter[data-count="2"] .hero-line { left: calc(var(--rail-x) + 131 * var(--ms) + var(--hero-gap)); }
@@ -348,7 +350,7 @@ b  { font-weight: 650; color: var(--accent-deep); }
     right: var(--pad);
     top: 50%;
     transform: translateY(-50%);
-    width: clamp(250px, 21vw, 330px);
+    width: clamp(220px, 18vw, 300px);
   }
 }
 

@@ -1,10 +1,13 @@
-/* AMY — chapter deck.
-   Transitions: the chapter's stroke-block expands rightward to swallow
-   the hero line, then contracts leftward revealing the next chapter's
-   tally and hero (per the wireframe). Last chapter morphs its four
-   bars into the logotype strokes, like opening a book.
-   Progressive enhancement: narrow/short viewports, no-JS and
-   reduced-motion all get a plain scrolling document. */
+/* AMY — chapter deck, scroll-scrubbed.
+   The wheel/touch input drives transition PROGRESS directly: keep
+   scrolling and the chapter gradually flips; stop mid-way and the
+   page parks in the in-between state; scroll back and it reverses.
+   Transitions are paused WAAPI timelines scrubbed via currentTime.
+   Swallow: the chapter's stroke-block expands rightward over the
+   hero line, then contracts leftward into the next chapter's tally.
+   Loop seam: the four bars morph into the logotype strokes.
+   Narrow/short viewports, no-JS and reduced-motion fall back to a
+   plain scrolling document. */
 (function () {
   'use strict';
 
@@ -22,8 +25,7 @@
   var dots = [].slice.call(document.querySelectorAll('.hud-dot'));
   if (!block || !mark || N < 2) return;
 
-  /* mark geometry (viewBox 320x286), traced from the user's logotype:
-     stroke ground positions / widths and top-lean angles */
+  /* mark geometry (viewBox 320x286), traced from the user's logotype */
   var VB = { w: 320, h: 286 };
   var STROKES = [
     { p: 0,   w: 50, skew: -3   },
@@ -31,41 +33,35 @@
     { p: 146, w: 51, skew: 2.8  },
     { p: 254, w: 51, skew: -3.2 }
   ];
-  var ARM = { p: 212, w: 51, h: 140, skew: 6 }; // Y's left diagonal (bottom-left 212,140)
+  var ARM = { p: 212, w: 51, h: 140, skew: 6 }; // Y's left diagonal
 
-  var EASE = 'cubic-bezier(0.77,0,0.18,1)';
-  var EASE_OUT = 'cubic-bezier(0.16,1,0.3,1)';
+  var MASTER = 1000;     // timeline length (ms units, scrubbed)
+  var SCRUB_LEN = 850;   // wheel px for one full flip
+  var TOUCH_LEN = 0.85;  // fraction of viewport height per flip
 
   var current = 0;
-  var state = 'IDLE';
   var enhanced = false;
+  var tx = null;         // active transition {from,to,dir,anims,p,hud}
+  var autoplay = false;  // keyboard/dot-driven playback in progress
 
   /* ---------- helpers ---------- */
   function $(sec, sel) { return sec.querySelector(sel); }
   function panelsOf(sec) { return [].slice.call(sec.querySelectorAll('.panel, .logo-meta-wrap')); }
   function rect(el) { return el.getBoundingClientRect(); }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-  function anim(el, kf, opts) {
-    el.getAnimations().forEach(function (a) { a.cancel(); });
-    return el.animate(kf, opts).finished.catch(function () {});
-  }
-  function delay(ms) {
-    return new Promise(function (r) { setTimeout(r, ms); });
-  }
   function clearFx(el) {
     el.getAnimations().forEach(function (a) { a.cancel(); });
     el.style.opacity = '';
     el.style.transform = '';
+    el.style.translate = '';
     el.style.visibility = '';
   }
   function resetSection(sec) {
     panelsOf(sec).forEach(clearFx);
     var h = $(sec, '.hero-line'); if (h) clearFx(h);
     var t = $(sec, '.tally'); if (t) clearFx(t);
-    if (sec === sections[0]) {
-      clearFx(mark);
-      var m = $(sec, '.logo-meta-wrap'); if (m) clearFx(m);
-    }
+    if (sec === sections[0]) clearFx(mark);
   }
 
   function tallyGeom(sec) {
@@ -93,39 +89,64 @@
   }
 
   function syncHud(index) {
-    sections.forEach(function (s, i) {
-      s.setAttribute('aria-hidden', i === index ? 'false' : 'true');
-    });
     dots.forEach(function (d, i) { d.classList.toggle('is-on', i === index); });
     if (hudIndex) hudIndex.textContent = index < 10 ? '0' + index : '' + index;
     if (hudHint) hudHint.style.opacity = index === 0 ? '1' : '0.45';
     if (live) live.textContent = sections[index].dataset.title || '';
+  }
+  function syncAria(index) {
+    sections.forEach(function (s, i) {
+      s.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+    });
     if (history.replaceState) {
       history.replaceState(null, '', index === 0 ? '#top' : '#' + sections[index].id);
     }
   }
 
-  /* ---------- panel choreography: up + fade out, in from below ---------- */
-  function panelsOut(sec) {
-    return Promise.all(panelsOf(sec).map(function (p, i) {
-      return anim(p,
-        [{ transform: 'translateY(0)', opacity: 1 },
-         { transform: 'translateY(-26px)', opacity: 0 }],
-        { duration: 260, delay: i * 60, easing: 'ease-in', fill: 'forwards' });
-    }));
-  }
-  function panelsIn(sec, delay) {
-    return Promise.all(panelsOf(sec).map(function (p, i) {
-      return anim(p,
-        [{ transform: 'translateY(30px)', opacity: 0 },
-         { transform: 'translateY(0)', opacity: 1 }],
-        { duration: 430, delay: delay + i * 90, easing: EASE_OUT, fill: 'forwards' });
-    }));
+  /* ---------- timeline construction ---------- */
+  function addAnim(anims, el, kf, composite) {
+    el.getAnimations().forEach(function (a) { a.cancel(); });
+    var a = el.animate(kf, { duration: MASTER, fill: 'both', easing: 'linear', composite: composite || 'replace' });
+    a.pause();
+    a.currentTime = 0;
+    anims.push(a);
+    return a;
   }
 
-  /* ---------- swallow: stroke-block expands right, contracts left ---------- */
-  function swallow(from, to) {
+  /* panels leave upward / enter from below — `translate` composes with
+     the layout centering transform instead of clobbering it */
+  function addPanelsOut(anims, sec, upTo) {
+    panelsOf(sec).forEach(function (p, i) {
+      var o1 = Math.min(upTo + i * 0.05, 0.45);
+      addAnim(anims, p, [
+        { translate: '0 0', opacity: 1 },
+        { translate: '0 -26px', opacity: 0, offset: o1 },
+        { translate: '0 -26px', opacity: 0 }
+      ]);
+    });
+  }
+  function addPanelsIn(anims, sec, fromP) {
+    panelsOf(sec).forEach(function (p, i) {
+      var o0 = Math.min(fromP + i * 0.06, 0.92);
+      addAnim(anims, p, [
+        { translate: '0 30px', opacity: 0 },
+        { translate: '0 30px', opacity: 0, offset: o0 },
+        { translate: '0 0', opacity: 1 }
+      ]);
+    });
+  }
+  function addJump(anims, el, before, after, at) {
+    addAnim(anims, el, [
+      { opacity: before },
+      { opacity: before, offset: at },
+      { opacity: after, offset: Math.min(at + 0.002, 1) },
+      { opacity: after }
+    ]);
+  }
+
+  function buildSwallow(from, to) {
     var secF = sections[from], secT = sections[to];
+    var anims = [];
     var gF = groupSpan(secF), gT = groupSpan(secT);
     var hF = heroR(secF), hT = heroR(secT);
     var railLeft = Math.min(gF.left, gT.left);
@@ -138,216 +159,177 @@
     var w1 = Math.max(coverRight - railLeft, w0);
     var w2 = gT.right - railLeft;
 
-    block.style.left = railLeft + 'px';
     block.style.top = top + 'px';
     block.style.height = H + 'px';
-    block.style.width = w0 + 'px';
 
-    panelsOut(secF);
-
-    return anim(block,
-      [{ width: w0 + 'px', opacity: 0 },
-       { width: w0 + 'px', opacity: 1, offset: 0.16 },
-       { width: w1 + 'px', opacity: 1 }],
-      { duration: 580, easing: EASE, fill: 'forwards' }
-    ).then(function () {
-      secF.classList.remove('is-active');
-      resetSection(secF);
-      resetSection(secT);
-      panelsOf(secT).forEach(function (p) { p.style.opacity = '0'; });
-      secT.classList.add('is-active');
-      syncHud(to);
-      panelsIn(secT, 280);
-      return anim(block,
-        [{ width: w1 + 'px' }, { width: w2 + 'px' }],
-        { duration: 540, easing: EASE, fill: 'forwards' });
-    }).then(function () {
-      return anim(block, [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 170, fill: 'forwards' });
-    }).then(function () {
-      block.style.opacity = '0';
-      block.getAnimations().forEach(function (a) { a.cancel(); });
-    });
+    /* the slight left "bleed" hides skew-angle mismatches between the
+       block edge and the strokes it covers; it grows while covering
+       and returns to a hairline at both resting ends */
+    var B0 = 4, B1 = 36;
+    addAnim(anims, block, [
+      { left: (railLeft - B0) + 'px', width: (w0 + B0) + 'px', opacity: 0 },
+      { left: (railLeft - B0) + 'px', width: (w0 + B0) + 'px', opacity: 1, offset: 0.06 },
+      { left: (railLeft - B1) + 'px', width: (w1 + B1) + 'px', opacity: 1, offset: 0.48 },
+      { left: (railLeft - B1) + 'px', width: (w1 + B1) + 'px', opacity: 1, offset: 0.52 },
+      { left: (railLeft - B0) + 'px', width: (w2 + B0) + 'px', opacity: 1, offset: 0.94 },
+      { left: (railLeft - B0) + 'px', width: (w2 + B0) + 'px', opacity: 0 }
+    ]);
+    addJump(anims, secF, 1, 0, 0.5);
+    addJump(anims, secT, 0, 1, 0.5);
+    addPanelsOut(anims, secF, 0.26);
+    addPanelsIn(anims, secT, 0.72);
+    return anims;
   }
 
-  /* ---------- morph: four bars unfold into the logotype (and back) ---------- */
   function strokeTransform(i, src, mr, ms) {
     var isArm = i === 4;
     var S = isArm ? ARM : STROKES[i];
     var targetH = isArm ? ARM.h * ms : mr.height;
     var targetBottom = isArm ? mr.top + ARM.h * ms : mr.top + mr.height;
-    var tx = (mr.left + S.p * ms) - src.left;
+    var tx2 = (mr.left + S.p * ms) - src.left;
     var ty = targetBottom - (src.top + src.h);
     var sx = (S.w * ms) / src.w;
     var sy = targetH / src.h;
     return {
-      mid: 'translate(' + tx * 0.55 + 'px,' + ty * 0.55 + 'px)' +
+      mid: 'translate(' + tx2 * 0.55 + 'px,' + ty * 0.55 + 'px)' +
            ' scale(' + (1 + sx) / 2 + ',' + (1 + sy) / 2 + ')' +
            ' rotateY(' + (i === 1 || i === 4 ? -46 : 18) + 'deg)' +
            ' skewX(' + (S.skew - 8) / 2 + 'deg)',
-      end: 'translate(' + tx + 'px,' + ty + 'px)' +
+      end: 'translate(' + tx2 + 'px,' + ty + 'px)' +
            ' scale(' + sx + ',' + sy + ') skewX(' + S.skew + 'deg)'
     };
   }
 
-  function morphToMark(from) {
-    var secF = sections[from], secT = sections[0];
-    var g = tallyGeom(secF);
-    var hero = $(secF, '.hero-line');
+  /* toMark=true: bars (chapter `other`) unfold into the logotype.
+     toMark=false: the logotype folds back into the bars. */
+  function buildMorph(other, toMark) {
+    var secBars = sections[other], secMark = sections[0];
+    var anims = [];
+    var g = tallyGeom(secBars);
     var mr = rect(mark);
     var ms = mr.width / VB.w;
-    var meta = $(secT, '.logo-meta-wrap');
-
-    panelsOut(secF);
-    if (hero) anim(hero, [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    var hero = $(secBars, '.hero-line');
 
     ghosts.forEach(function (gh, i) {
       var src = g.bars[Math.min(i, 3)];
+      gh.getAnimations().forEach(function (a) { a.cancel(); });
       gh.style.left = src.left + 'px';
       gh.style.top = src.top + 'px';
       gh.style.width = src.w + 'px';
       gh.style.height = src.h + 'px';
-      gh.style.transform = 'skewX(-8deg)';
-      gh.style.opacity = i === 4 ? '0' : '1';
+      gh.style.opacity = '0';
     });
-    g.el.style.visibility = 'hidden';
-
-    resetSection(secT);
-    mark.style.opacity = '0';
-    if (meta) meta.style.opacity = '0';
-    secT.classList.add('is-active');
-    syncHud(0);
-    /* keep the old chapter visible until its hero/panels finish fading */
-    delay(320).then(function () { secF.classList.remove('is-active'); });
-
-    var moves = ghosts.map(function (gh, i) {
-      var src = g.bars[Math.min(i, 3)];
-      var t = strokeTransform(i, src, mr, ms);
-      return anim(gh,
-        [{ transform: 'skewX(-8deg)', opacity: i === 4 ? 0 : 1 },
-         { transform: t.mid, opacity: 1, offset: 0.5 },
-         { transform: t.end, opacity: 1 }],
-        { duration: 640, delay: i * 45, easing: EASE, fill: 'forwards' });
-    });
-    anim(mark, [{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }],
-      { duration: 800, easing: 'linear', fill: 'forwards' });
-    if (meta) anim(meta, [{ opacity: 0 }, { opacity: 1 }],
-      { duration: 400, delay: 580, fill: 'forwards' });
-
-    return Promise.all(moves).then(function () {
-      return Promise.all(ghosts.map(function (gh) {
-        return anim(gh, [{ opacity: 1 }, { opacity: 0 }],
-          { duration: 200, fill: 'forwards' });
-      }));
-    }).then(function () {
-      ghosts.forEach(function (gh) {
-        gh.getAnimations().forEach(function (a) { a.cancel(); });
-        gh.style.opacity = '0';
-      });
-      clearFx(mark);
-      if (meta) clearFx(meta);
-      resetSection(secF);
-    });
-  }
-
-  function morphFromMark(to) {
-    var secF = sections[0], secT = sections[to];
-    var g = tallyGeom(secT);
-    var mr = rect(mark);
-    var ms = mr.width / VB.w;
-    var meta = $(secF, '.logo-meta-wrap');
-    var hero = $(secT, '.hero-line');
-
-    if (meta) anim(meta, [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 220, easing: 'ease-in', fill: 'forwards' });
 
     ghosts.forEach(function (gh, i) {
-      var dst = g.bars[Math.min(i, 3)];
-      gh.style.left = dst.left + 'px';
-      gh.style.top = dst.top + 'px';
-      gh.style.width = dst.w + 'px';
-      gh.style.height = dst.h + 'px';
-      gh.style.opacity = '1';
+      var src = g.bars[Math.min(i, 3)];
+      var t = strokeTransform(i, src, mr, ms);
+      var armFade = i === 4;
+      var barState = { transform: 'skewX(-8deg)', opacity: armFade ? 0 : 1 };
+      var midState = { transform: t.mid, opacity: 1, offset: 0.5 };
+      var markState = { transform: t.end, opacity: 1 };
+      var kf = toMark
+        ? [{ transform: 'skewX(-8deg)', opacity: 0 },
+           { transform: 'skewX(-8deg)', opacity: barState.opacity, offset: 0.04 },
+           midState,
+           { transform: t.end, opacity: 1, offset: 0.93 },
+           { transform: t.end, opacity: 0 }]
+        : [{ transform: t.end, opacity: 0 },
+           { transform: t.end, opacity: 1, offset: 0.07 },
+           midState,
+           { transform: 'skewX(-8deg)', opacity: barState.opacity, offset: 0.96 },
+           { transform: 'skewX(-8deg)', opacity: 0 }];
+      addAnim(anims, gh, kf);
     });
 
-    anim(mark, [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 260, easing: 'ease-in', fill: 'forwards' });
-    resetSection(secT);
-    panelsOf(secT).forEach(function (p) { p.style.opacity = '0'; });
-    if (hero) hero.style.opacity = '0';
-    g.el.style.visibility = 'hidden';
-    secT.classList.add('is-active');
-    syncHud(to);
-    /* keep the intro visible until the mark has faded under the ghosts */
-    delay(300).then(function () { secF.classList.remove('is-active'); });
+    var tallyKf = toMark
+      ? [{ opacity: 1 }, { opacity: 0, offset: 0.04 }, { opacity: 0, offset: 0.96 }, { opacity: 0, offset: 0.965 }, { opacity: 0 }]
+      : [{ opacity: 0 }, { opacity: 0, offset: 0.955 }, { opacity: 1, offset: 0.96 }, { opacity: 1 }];
+    addAnim(anims, g.el, tallyKf);
 
-    var moves = ghosts.map(function (gh, i) {
-      var dst = g.bars[Math.min(i, 3)];
-      var t = strokeTransform(i, dst, mr, ms);
-      return anim(gh,
-        [{ transform: t.end, opacity: 1 },
-         { transform: t.mid, opacity: 1, offset: 0.5 },
-         { transform: 'skewX(-8deg)', opacity: i === 4 ? 0 : 1 }],
-        { duration: 640, delay: i * 30, easing: EASE, fill: 'forwards' });
-    });
+    var markKf = toMark
+      ? [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1, offset: 0.88 }, { opacity: 1 }]
+      : [{ opacity: 1 }, { opacity: 1, offset: 0.12 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }];
+    addAnim(anims, mark, markKf);
 
-    return Promise.all(moves).then(function () {
-      g.el.style.visibility = '';
-      if (hero) anim(hero, [{ opacity: 0 }, { opacity: 1 }],
-        { duration: 320, easing: 'ease-out', fill: 'forwards' });
-      panelsIn(secT, 60);
-      return Promise.all(ghosts.map(function (gh) {
-        return anim(gh, [{ opacity: 1 }, { opacity: 0 }],
-          { duration: 180, fill: 'forwards' });
-      }));
-    }).then(function () {
-      ghosts.forEach(function (gh) {
-        gh.getAnimations().forEach(function (a) { a.cancel(); });
-        gh.style.opacity = '0';
-      });
-      resetSection(secF);
-    });
+    if (hero) {
+      var heroKf = toMark
+        ? [{ opacity: 1 }, { opacity: 0, offset: 0.28 }, { opacity: 0 }]
+        : [{ opacity: 0 }, { opacity: 0, offset: 0.72 }, { opacity: 1 }];
+      addAnim(anims, hero, heroKf);
+    }
+    if (toMark) {
+      addPanelsOut(anims, secBars, 0.28);
+      addPanelsIn(anims, secMark, 0.78);
+    } else {
+      addPanelsOut(anims, secMark, 0.24);
+      addPanelsIn(anims, secBars, 0.72);
+    }
+    return anims;
   }
 
-  /* ---------- navigation core ---------- */
-  function forceFinish() {
-    ghosts.concat([block]).forEach(function (el) {
-      el.getAnimations().forEach(function (a) { a.cancel(); });
-      el.style.opacity = '0';
-    });
+  /* ---------- transition lifecycle ---------- */
+  function startTx(dir, toOpt) {
+    if (tx) return tx;
+    var to = toOpt !== undefined ? toOpt : ((current + dir) % N + N) % N;
+    if (to === current) return null;
+    var seam = (current === LAST && to === 0 && dir > 0) ||
+               (current === 0 && to === LAST && dir < 0);
+    var anims = seam
+      ? buildMorph(current === 0 ? to : current, current !== 0)
+      : buildSwallow(current, to);
+    sections[current].classList.add('is-active');
+    sections[to].classList.add('is-active');
+    tx = { from: current, to: to, dir: dir, anims: anims, p: 0, hud: current };
+    return tx;
+  }
+
+  function endTx(landed) {
+    var t = tx;
+    tx = null;
+    t.anims.forEach(function (a) { a.cancel(); });
+    block.style.opacity = '0';
+    ghosts.forEach(function (gh) { gh.style.opacity = '0'; });
     sections.forEach(function (s, i) {
       resetSection(s);
-      s.classList.toggle('is-active', enhanced && i === current);
+      s.classList.toggle('is-active', i === landed);
     });
-    if (enhanced) syncHud(current);
-    state = 'IDLE';
+    current = landed;
+    syncHud(current);
+    syncAria(current);
   }
 
-  function goTo(target, dir) {
-    if (state !== 'IDLE' || !enhanced) return;
-    target = ((target % N) + N) % N;
-    if (target === current) return;
-    state = 'ANIMATING';
-    var from = current;
-    current = target;
-
-    var p;
-    if (from === LAST && target === 0 && dir > 0) p = morphToMark(from);
-    else if (from === 0 && target === LAST && dir < 0) p = morphFromMark(target);
-    else p = swallow(from, target);
-
-    var watchdog = setTimeout(forceFinish, 4000);
-    p.then(function () {
-      clearTimeout(watchdog);
-      setTimeout(function () { if (state === 'ANIMATING') state = 'IDLE'; }, 280);
-    });
+  function setProgress(p) {
+    if (!tx) return;
+    if (p >= 1) { endTx(tx.to); return; }
+    if (p <= 0) { endTx(tx.from); return; }
+    tx.p = p;
+    var t = p * MASTER;
+    tx.anims.forEach(function (a) { a.currentTime = t; });
+    var side = p >= 0.5 ? tx.to : tx.from;
+    if (tx.hud !== side) { tx.hud = side; syncHud(side); }
   }
-  function step(dir) { goTo(current + dir, dir); }
 
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && state === 'ANIMATING') forceFinish();
-  });
+  /* keyboard / dots: play the same timeline over time.
+     A parked transition pressed against its direction rolls back. */
+  function play(dir, toOpt) {
+    if (autoplay || !enhanced) return;
+    var goal = 1;
+    if (tx) {
+      if (dir * tx.dir < 0) goal = 0;
+    } else if (!startTx(dir, toOpt)) return;
+    autoplay = true;
+    var fromP = tx.p, t0 = performance.now();
+    var span = goal - fromP;
+    var D = Math.max(220, 760 * Math.abs(span));
+    (function frame(now) {
+      if (!tx) { autoplay = false; return; }
+      var k = Math.min(1, (now - t0) / D);
+      var eased = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      setProgress(fromP + span * eased);
+      if (k < 1 && tx) requestAnimationFrame(frame);
+      else autoplay = false;
+    })(performance.now());
+  }
 
   /* ---------- enhancement gating ---------- */
   var mq = matchMedia('(min-width: 1024px) and (min-height: 540px)');
@@ -360,18 +342,18 @@
       window.scrollTo(0, 0);
       sections.forEach(function (s, i) { s.classList.toggle('is-active', i === current); });
       syncHud(current);
+      syncAria(current);
     } else {
-      state = 'IDLE';
-      ghosts.concat([block]).forEach(function (el) {
-        el.getAnimations().forEach(function (a) { a.cancel(); });
-        el.style.opacity = '0';
-      });
+      if (tx) endTx(tx.p >= 0.5 ? tx.to : tx.from);
+      autoplay = false;
       docEl.classList.remove('js-enhanced');
       sections.forEach(function (s) {
         resetSection(s);
         s.classList.remove('is-active');
         s.removeAttribute('aria-hidden');
       });
+      block.style.opacity = '0';
+      ghosts.forEach(function (gh) { gh.style.opacity = '0'; });
       sections[current].scrollIntoView({ behavior: 'auto' });
     }
   }
@@ -385,66 +367,57 @@
   if (mq.addEventListener) mq.addEventListener('change', function (e) { setEnhanced(e.matches); });
   else mq.addListener(function (e) { setEnhanced(e.matches); });
 
-  /* ---------- wheel: acceleration gate vs trackpad inertia ---------- */
-  var samples = [];
-  var lastWheelT = 0;
-  var armed = true;
-  var WHEEL_THRESHOLD = 28;
-  var REARM_GAP = 220;
+  /* parked transitions hold stale pixel measurements — settle on resize */
+  var resizeT = null;
+  window.addEventListener('resize', function () {
+    if (!tx) return;
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      if (tx) endTx(tx.p >= 0.5 ? tx.to : tx.from);
+    }, 120);
+  });
 
+  /* ---------- wheel: scrubs progress ---------- */
   window.addEventListener('wheel', function (e) {
     if (!enhanced) return;
-    if (e.ctrlKey) return; // pinch-zoom gesture
+    if (e.ctrlKey) return; // pinch zoom
     e.preventDefault();
+    if (autoplay) return;
 
     var dy = e.deltaY;
     if (e.deltaMode === 1) dy *= 16;
+    if (!dy) return;
 
-    var now = performance.now();
-    if (now - lastWheelT > REARM_GAP) {
-      armed = true;
-      samples.length = 0;
+    if (!tx) {
+      if (Math.abs(dy) < 2) return;
+      if (!startTx(dy > 0 ? 1 : -1)) return;
     }
-    lastWheelT = now;
-
-    samples.push(Math.abs(dy));
-    if (samples.length > 10) samples.shift();
-
-    var prev = samples.slice(0, -1);
-    var avgPrev = 0;
-    for (var i = 0; i < prev.length; i++) avgPrev += prev[i];
-    avgPrev = prev.length ? avgPrev / prev.length : 0;
-
-    var accelerating = Math.abs(dy) >= avgPrev;
-
-    if (state === 'IDLE' && armed && accelerating && Math.abs(dy) > WHEEL_THRESHOLD) {
-      armed = false; // one flip per gesture
-      step(dy > 0 ? 1 : -1);
-    }
+    setProgress(clamp01(tx.p + (dy / SCRUB_LEN) * tx.dir));
   }, { passive: false });
 
-  /* ---------- touch ---------- */
-  var touchStart = null;
+  /* ---------- touch: drag scrubs progress ---------- */
+  var lastTouchY = null;
 
   window.addEventListener('touchstart', function (e) {
-    if (!enhanced || e.touches.length !== 1) { touchStart = null; return; }
-    touchStart = { y: e.touches[0].clientY, t: performance.now() };
+    if (!enhanced || e.touches.length !== 1) { lastTouchY = null; return; }
+    lastTouchY = e.touches[0].clientY;
   }, { passive: true });
 
   window.addEventListener('touchmove', function (e) {
     if (!enhanced) return;
     e.preventDefault();
+    if (autoplay || lastTouchY === null || e.touches.length !== 1) return;
+    var y = e.touches[0].clientY;
+    var dy = lastTouchY - y; // drag up => forward
+    lastTouchY = y;
+    if (!tx) {
+      if (Math.abs(dy) < 2) return;
+      if (!startTx(dy > 0 ? 1 : -1)) return;
+    }
+    setProgress(clamp01(tx.p + (dy / (window.innerHeight * TOUCH_LEN)) * tx.dir));
   }, { passive: false });
 
-  window.addEventListener('touchend', function (e) {
-    if (!enhanced || !touchStart || state !== 'IDLE') { touchStart = null; return; }
-    var dy = touchStart.y - e.changedTouches[0].clientY;
-    var dt = Math.max(1, performance.now() - touchStart.t);
-    touchStart = null;
-    if (Math.abs(dy) > 50 || Math.abs(dy) / dt > 0.35) {
-      step(dy > 0 ? 1 : -1);
-    }
-  });
+  window.addEventListener('touchend', function () { lastTouchY = null; });
 
   /* ---------- keyboard ---------- */
   window.addEventListener('keydown', function (e) {
@@ -456,28 +429,36 @@
     switch (e.key) {
       case 'ArrowDown':
       case 'PageDown':
-        e.preventDefault(); step(1); break;
+        e.preventDefault(); play(1); break;
       case ' ':
-        e.preventDefault(); step(e.shiftKey ? -1 : 1); break;
+        e.preventDefault(); play(e.shiftKey ? -1 : 1); break;
       case 'ArrowUp':
       case 'PageUp':
-        e.preventDefault(); step(-1); break;
+        e.preventDefault(); play(-1); break;
       case 'Home':
-        e.preventDefault(); goTo(0, -1); break;
+        e.preventDefault(); if (current !== 0) play(-1, 0); break;
       case 'End':
-        e.preventDefault(); goTo(N - 1, 1); break;
+        e.preventDefault(); if (current !== LAST) play(1, LAST); break;
     }
   });
-
-  /* console / test hook */
-  window.__amy = { step: step, goTo: goTo };
 
   /* ---------- HUD dots ---------- */
   dots.forEach(function (dot) {
     dot.addEventListener('click', function () {
       var idx = parseInt(dot.dataset.index, 10);
-      if (isNaN(idx)) return;
-      goTo(idx, idx > current ? 1 : -1);
+      if (isNaN(idx) || idx === current) return;
+      play(idx > current ? 1 : -1, idx);
     });
   });
+
+  /* console / test hook */
+  window.__amy = {
+    start: startTx,
+    progress: setProgress,
+    play: play,
+    step: function (d) { play(d); },
+    goTo: function (i, d) { play(d || (i > current ? 1 : -1), i); },
+    scrub: function (dir, p) { if (startTx(dir)) setProgress(p); },
+    state: function () { return { current: current, p: tx ? tx.p : null }; }
+  };
 })();

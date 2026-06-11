@@ -31,9 +31,10 @@
     { p: 0,   w: 50, skew: -3   },
     { p: 81,  w: 50, skew: 2.8  },
     { p: 146, w: 51, skew: 2.8  },
-    { p: 254, w: 51, skew: -3.2 }
+    { p: 254, w: 51, skew: -3.5 }
   ];
   var ARM = { p: 212, w: 51, h: 140, skew: 6 }; // Y's left diagonal
+  function barSkew(i) { return STROKES[Math.min(i, 3)].skew; }
 
   var MASTER = 1000;     // timeline length (ms units, scrubbed)
   var SCRUB_LEN = 850;   // wheel px for one full flip
@@ -77,11 +78,11 @@
   function groupSpan(sec) {
     if (sec === sections[0]) {
       var r = rect(mark);
-      return { left: r.left, right: r.right, height: r.height };
+      return { left: r.left, right: r.right, top: r.top, height: r.height };
     }
     var g = tallyGeom(sec);
     var f = g.bars[0], l = g.bars[g.bars.length - 1];
-    return { left: f.left, right: l.left + l.w, height: f.h };
+    return { left: f.left, right: l.left + l.w, top: f.top, height: f.h };
   }
   function heroR(sec) {
     var h = $(sec, '.hero-line');
@@ -117,20 +118,20 @@
      the layout centering transform instead of clobbering it */
   function addPanelsOut(anims, sec, upTo) {
     panelsOf(sec).forEach(function (p, i) {
-      var o1 = Math.min(upTo + i * 0.05, 0.45);
+      var o1 = Math.min(upTo + i * 0.05, 0.55);
       addAnim(anims, p, [
         { translate: '0 0', opacity: 1 },
-        { translate: '0 -26px', opacity: 0, offset: o1 },
-        { translate: '0 -26px', opacity: 0 }
+        { translate: '0 -34px', opacity: 0, offset: o1 },
+        { translate: '0 -34px', opacity: 0 }
       ]);
     });
   }
   function addPanelsIn(anims, sec, fromP) {
     panelsOf(sec).forEach(function (p, i) {
-      var o0 = Math.min(fromP + i * 0.06, 0.92);
+      var o0 = Math.min(fromP + i * 0.05, 0.9);
       addAnim(anims, p, [
-        { translate: '0 30px', opacity: 0 },
-        { translate: '0 30px', opacity: 0, offset: o0 },
+        { translate: '0 38px', opacity: 0 },
+        { translate: '0 38px', opacity: 0, offset: o0 },
         { translate: '0 0', opacity: 1 }
       ]);
     });
@@ -149,11 +150,14 @@
     var anims = [];
     var gF = groupSpan(secF), gT = groupSpan(secT);
     var hF = heroR(secF), hT = heroR(secT);
+    var heroF = $(secF, '.hero-line'), heroT = $(secT, '.hero-line');
     var railLeft = Math.min(gF.left, gT.left);
-    var H = Math.max(gF.height, gT.height, hF ? hF.height : 0, hT ? hT.height : 0) + 56;
-    var top = (window.innerHeight - H) / 2;
+    /* the block matches the stroke family exactly: same top, same
+       height, same lean — it reads as the strokes themselves growing */
+    var top = Math.min(gF.top, gT.top) - 4;
+    var H = Math.max(gF.height, gT.height) + 8;
     var coverRight = Math.min(
-      Math.max(hF ? hF.right : 0, hT ? hT.right : 0, gF.right, gT.right) + 80,
+      Math.max(hF ? hF.right : 0, hT ? hT.right : 0, gF.right, gT.right) + 60,
       window.innerWidth - 8);
     var w0 = gF.right - railLeft;
     var w1 = Math.max(coverRight - railLeft, w0);
@@ -162,22 +166,33 @@
     block.style.top = top + 'px';
     block.style.height = H + 'px';
 
-    /* the slight left "bleed" hides skew-angle mismatches between the
-       block edge and the strokes it covers; it grows while covering
-       and returns to a hairline at both resting ends */
-    var B0 = 4, B1 = 36;
+    /* small bleed while covering hides per-stroke lean differences */
+    var B0 = 2, B1 = 12;
+    var fadeIn = from === 0 ? 0.1 : 0.04;
     addAnim(anims, block, [
       { left: (railLeft - B0) + 'px', width: (w0 + B0) + 'px', opacity: 0 },
-      { left: (railLeft - B0) + 'px', width: (w0 + B0) + 'px', opacity: 1, offset: 0.06 },
+      { left: (railLeft - B0) + 'px', width: (w0 + B0) + 'px', opacity: 1, offset: fadeIn },
       { left: (railLeft - B1) + 'px', width: (w1 + B1) + 'px', opacity: 1, offset: 0.48 },
       { left: (railLeft - B1) + 'px', width: (w1 + B1) + 'px', opacity: 1, offset: 0.52 },
-      { left: (railLeft - B0) + 'px', width: (w2 + B0) + 'px', opacity: 1, offset: 0.94 },
+      { left: (railLeft - B0) + 'px', width: (w2 + B0) + 'px', opacity: 1, offset: 0.95 },
       { left: (railLeft - B0) + 'px', width: (w2 + B0) + 'px', opacity: 0 }
     ]);
     addJump(anims, secF, 1, 0, 0.5);
     addJump(anims, secT, 0, 1, 0.5);
-    addPanelsOut(anims, secF, 0.26);
-    addPanelsIn(anims, secT, 0.72);
+    /* hero drift keeps everything in motion: the old line is dragged
+       into the block, the new one settles as it is unveiled */
+    if (heroF) addAnim(anims, heroF, [
+      { translate: '0 0' },
+      { translate: '-36px 0', offset: 0.5 },
+      { translate: '-36px 0' }
+    ]);
+    if (heroT) addAnim(anims, heroT, [
+      { translate: '-28px 0' },
+      { translate: '-28px 0', offset: 0.5 },
+      { translate: '0 0' }
+    ]);
+    addPanelsOut(anims, secF, 0.45);
+    addPanelsIn(anims, secT, 0.55);
     return anims;
   }
 
@@ -191,10 +206,10 @@
     var sx = (S.w * ms) / src.w;
     var sy = targetH / src.h;
     return {
-      mid: 'translate(' + tx2 * 0.55 + 'px,' + ty * 0.55 + 'px)' +
+      mid: 'translate(' + tx2 * 0.5 + 'px,' + ty * 0.5 + 'px)' +
            ' scale(' + (1 + sx) / 2 + ',' + (1 + sy) / 2 + ')' +
-           ' rotateY(' + (i === 1 || i === 4 ? -46 : 18) + 'deg)' +
-           ' skewX(' + (S.skew - 8) / 2 + 'deg)',
+           (isArm ? ' rotateY(-60deg)' : '') +
+           ' skewX(' + (isArm ? (S.skew + barSkew(i)) / 2 : S.skew) + 'deg)',
       end: 'translate(' + tx2 + 'px,' + ty + 'px)' +
            ' scale(' + sx + ',' + sy + ') skewX(' + S.skew + 'deg)'
     };
@@ -224,20 +239,19 @@
       var src = g.bars[Math.min(i, 3)];
       var t = strokeTransform(i, src, mr, ms);
       var armFade = i === 4;
-      var barState = { transform: 'skewX(-8deg)', opacity: armFade ? 0 : 1 };
+      var barT = 'skewX(' + barSkew(i) + 'deg)';
       var midState = { transform: t.mid, opacity: 1, offset: 0.5 };
-      var markState = { transform: t.end, opacity: 1 };
       var kf = toMark
-        ? [{ transform: 'skewX(-8deg)', opacity: 0 },
-           { transform: 'skewX(-8deg)', opacity: barState.opacity, offset: 0.04 },
+        ? [{ transform: barT, opacity: 0 },
+           { transform: barT, opacity: armFade ? 0 : 1, offset: 0.04 },
            midState,
            { transform: t.end, opacity: 1, offset: 0.93 },
            { transform: t.end, opacity: 0 }]
         : [{ transform: t.end, opacity: 0 },
            { transform: t.end, opacity: 1, offset: 0.07 },
            midState,
-           { transform: 'skewX(-8deg)', opacity: barState.opacity, offset: 0.96 },
-           { transform: 'skewX(-8deg)', opacity: 0 }];
+           { transform: barT, opacity: armFade ? 0 : 1, offset: 0.96 },
+           { transform: barT, opacity: 0 }];
       addAnim(anims, gh, kf);
     });
 
@@ -247,8 +261,8 @@
     addAnim(anims, g.el, tallyKf);
 
     var markKf = toMark
-      ? [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1, offset: 0.88 }, { opacity: 1 }]
-      : [{ opacity: 1 }, { opacity: 1, offset: 0.12 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }];
+      ? [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.82 }, { opacity: 1 }]
+      : [{ opacity: 1 }, { opacity: 1, offset: 0.18 }, { opacity: 0, offset: 0.7 }, { opacity: 0 }];
     addAnim(anims, mark, markKf);
 
     if (hero) {
@@ -258,11 +272,11 @@
       addAnim(anims, hero, heroKf);
     }
     if (toMark) {
-      addPanelsOut(anims, secBars, 0.28);
-      addPanelsIn(anims, secMark, 0.78);
+      addPanelsOut(anims, secBars, 0.45);
+      addPanelsIn(anims, secMark, 0.6);
     } else {
-      addPanelsOut(anims, secMark, 0.24);
-      addPanelsIn(anims, secBars, 0.72);
+      addPanelsOut(anims, secMark, 0.4);
+      addPanelsIn(anims, secBars, 0.55);
     }
     return anims;
   }
@@ -286,6 +300,8 @@
   function endTx(landed) {
     var t = tx;
     tx = null;
+    targetP = 0;
+    if (scrubRaf) { cancelAnimationFrame(scrubRaf); scrubRaf = null; }
     t.anims.forEach(function (a) { a.cancel(); });
     block.style.opacity = '0';
     ghosts.forEach(function (gh) { gh.style.opacity = '0'; });
@@ -377,7 +393,23 @@
     }, 120);
   });
 
-  /* ---------- wheel: scrubs progress ---------- */
+  /* ---------- wheel: scrubs progress, smoothed over frames so
+     discrete wheel notches glide instead of stepping ---------- */
+  var targetP = 0;
+  var scrubRaf = null;
+
+  function scrubTick() {
+    scrubRaf = null;
+    if (!tx || autoplay) return;
+    var d = targetP - tx.p;
+    if (Math.abs(d) < 0.002) {
+      setProgress(targetP);
+    } else {
+      setProgress(tx.p + d * 0.14);
+      if (tx) scrubRaf = requestAnimationFrame(scrubTick);
+    }
+  }
+
   window.addEventListener('wheel', function (e) {
     if (!enhanced) return;
     if (e.ctrlKey) return; // pinch zoom
@@ -391,8 +423,10 @@
     if (!tx) {
       if (Math.abs(dy) < 2) return;
       if (!startTx(dy > 0 ? 1 : -1)) return;
+      targetP = 0;
     }
-    setProgress(clamp01(tx.p + (dy / SCRUB_LEN) * tx.dir));
+    targetP = clamp01(targetP + (dy / SCRUB_LEN) * tx.dir);
+    if (!scrubRaf) scrubRaf = requestAnimationFrame(scrubTick);
   }, { passive: false });
 
   /* ---------- touch: drag scrubs progress ---------- */
@@ -413,8 +447,10 @@
     if (!tx) {
       if (Math.abs(dy) < 2) return;
       if (!startTx(dy > 0 ? 1 : -1)) return;
+      targetP = 0;
     }
-    setProgress(clamp01(tx.p + (dy / (window.innerHeight * TOUCH_LEN)) * tx.dir));
+    targetP = clamp01(tx.p + (dy / (window.innerHeight * TOUCH_LEN)) * tx.dir);
+    setProgress(targetP);
   }, { passive: false });
 
   window.addEventListener('touchend', function () { lastTouchY = null; });

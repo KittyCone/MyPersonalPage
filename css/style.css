@@ -343,12 +343,37 @@ b  { font-weight: 650; }
 .hud-counter { color: var(--ink); font-weight: 500; }
 .hud-arrow { display: inline-block; }
 
-.hud-colophon {
-  left: 50%; bottom: 22px; transform: translateX(-50%);
-  color: var(--ink-faint); font-size: 0.56rem; letter-spacing: 0.1em;
-  opacity: 0.62; white-space: nowrap;
+/* ---------- left chapter progress axis ---------- */
+.railnav {
+  left: var(--pad); top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: clamp(18px, 3.6vh, 36px);
 }
-.hud-colophon .cphex { color: var(--accent-deep); }
+.railnav-line { position: absolute; left: 3px; top: 7px; bottom: 7px; width: 1px; background: var(--line); }
+.railnav-cursor {
+  position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin-top: -3.5px;
+  border-radius: 50%; background: var(--accent); will-change: transform;
+}
+.railnav-item {
+  position: relative; background: none; border: 0; cursor: pointer;
+  padding: 0 0 0 20px; display: flex; align-items: center; gap: 9px;
+  color: var(--ink-faint); transition: color 0.3s var(--ease-out);
+}
+.railnav-item::before {
+  content: ''; position: absolute; left: 1px; top: 50%; transform: translateY(-50%);
+  width: 5px; height: 5px; border-radius: 50%; background: var(--line);
+  transition: background-color 0.3s var(--ease-out);
+}
+.rn-idx { font-size: 0.58rem; letter-spacing: 0.06em; }
+.rn-name {
+  font-size: 0.55rem; letter-spacing: 0.18em;
+  opacity: 0; transform: translateX(-5px);
+  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+}
+.railnav-item:hover { color: var(--ink); }
+.railnav-item:hover::before { background: var(--ink-faint); }
+.railnav-item.is-on { color: var(--ink); }
+.railnav-item.is-on .rn-idx { color: var(--accent-deep); }
+.railnav-item.is-on .rn-name { opacity: 1; transform: none; }
 
 .hud-dots { display: flex; gap: 4px; }
 .hud-dot { width: 24px; height: 26px; border: 0; background: transparent; position: relative; cursor: pointer; padding: 0; }
@@ -359,8 +384,8 @@ b  { font-weight: 650; }
 .hud-dot:hover::after { background: var(--ink); }
 .hud-dot.is-on::after { background: var(--accent); inset: 5px 9px; }
 
-/* hide colophon on shorter/narrower desktops to avoid HUD collisions */
-@media (max-width: 1180px), (max-height: 680px) { .hud-colophon { display: none; } }
+/* on short desktops hide the chapter names to keep the axis compact */
+@media (max-height: 620px) { .railnav .rn-name { display: none; } }
 
 /* ============================================================
    narrow / short screens

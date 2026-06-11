@@ -34,10 +34,15 @@
         <button class="hud-dot" data-index="4" data-cursor aria-label="Contact"></button>
       </div>
     </nav>
-    <p class="hud-colophon mono">
-      ARCHIVO · IBM PLEX MONO &nbsp;·&nbsp; VANILLA HTML/CSS/JS — NO BUILD &nbsp;·&nbsp;
-      <span class="cphex">LILY MAGENTA #D60F7E</span> &nbsp;·&nbsp; SINGAPORE 2026
-    </p>
+    <nav class="railnav" aria-label="Chapter index">
+      <span class="railnav-line" aria-hidden="true"></span>
+      <span class="railnav-cursor" id="railnav-cursor" aria-hidden="true"></span>
+      <button class="railnav-item is-on" data-index="0" data-cursor><span class="rn-idx mono">00</span><span class="rn-name mono">INTRO</span></button>
+      <button class="railnav-item" data-index="1" data-cursor><span class="rn-idx mono">01</span><span class="rn-name mono">ABOUT</span></button>
+      <button class="railnav-item" data-index="2" data-cursor><span class="rn-idx mono">02</span><span class="rn-name mono">WORK</span></button>
+      <button class="railnav-item" data-index="3" data-cursor><span class="rn-idx mono">03</span><span class="rn-name mono">STUDY</span></button>
+      <button class="railnav-item" data-index="4" data-cursor><span class="rn-idx mono">04</span><span class="rn-name mono">HELLO</span></button>
+    </nav>
   </div>
 
   <!-- Transition layer: the leftmost stroke, extended -->
@@ -165,24 +170,17 @@
         <div class="metric-row">
           <div class="metric">
             <span class="metric-fig">SGP</span>
-            <span class="metric-cap mono">Singapore<br>01°17′N 103°51′E</span>
+            <span class="metric-cap mono">Singapore · on-site<br>01°17′N 103°51′E</span>
           </div>
           <div class="metric is-accent">
             <span class="metric-fig">OPEN</span>
             <span class="metric-cap mono">responding<br>usually within a day</span>
           </div>
-          <div class="metric metric--reach">
-            <a class="reach-link" href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener" data-cursor>in/liuqibaiyue0512</a>
-            <span class="metric-cap mono">linkedin · direct message</span>
-          </div>
         </div>
-        <div class="contact-foot">
-          <a class="contact-cta" href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener" data-cursor>
-            <span class="mono">CONNECT ON LINKEDIN</span>
-            <span class="contact-cta-arrow" aria-hidden="true">→</span>
-          </a>
-          <span class="loop-hint mono">keep scrolling — starts over ↻</span>
-        </div>
+        <a class="contact-cta" href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener" data-cursor>
+          <span class="mono">IN / LIUQIBAIYUE0512</span>
+          <span class="contact-cta-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </section>
 

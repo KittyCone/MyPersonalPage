@@ -362,7 +362,7 @@ b  { font-weight: 650; }
   display: block; position: fixed; inset: 0; z-index: 2; pointer-events: none;
 }
 .navline-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-#navline-path { fill: none; stroke: rgba(20, 23, 28, 0.24); stroke-width: 1; stroke-dasharray: 5 7; }
+#navline-path, #navline-deco { fill: none; stroke: rgba(20, 23, 28, 0.24); stroke-width: 1; stroke-dasharray: 5 7; }
 
 .navitem {
   position: absolute; top: 0; left: 0; transform-origin: center;

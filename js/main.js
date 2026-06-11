@@ -269,6 +269,12 @@
     if (!navPathEl) return;
     var l = navLine();
     navPathEl.setAttribute('d', 'M ' + l.S[0] + ' ' + l.S[1] + ' L ' + l.E[0] + ' ' + l.E[1]);
+    /* purely decorative second dashed line, upper-left, crossing the first */
+    var deco = document.getElementById('navline-deco');
+    if (deco) {
+      var W = window.innerWidth, H = window.innerHeight;
+      deco.setAttribute('d', 'M ' + (0.20 * W) + ' ' + (-0.06 * H) + ' L ' + (-0.04 * W) + ' ' + (0.70 * H));
+    }
     var nav = document.querySelector('.navline');
     if (nav) nav.style.setProperty('--nsk', navSkewDeg(l).toFixed(2) + 'deg');
 

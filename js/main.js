@@ -277,8 +277,10 @@
     var photo = document.querySelector('.navitem--photo');
     if (photo && photo.offsetWidth) {
       var off = Math.min(64, photo.offsetHeight * Math.tan(navSkewDeg(l) * Math.PI / 180) / photo.offsetWidth * 100);
-      var cp = 'polygon(0 0, 100% 0, 100% 100%, ' + off.toFixed(1) + '% 100%)';
-      photo.style.clipPath = cp; photo.style.webkitClipPath = cp;
+      var clip = photo.querySelector('.photo-clip');
+      if (clip) { var cp = 'polygon(0 0, 100% 0, 100% 100%, ' + off.toFixed(1) + '% 100%)'; clip.style.clipPath = cp; clip.style.webkitClipPath = cp; }
+      var edge = photo.querySelector('.photo-edge polygon');
+      if (edge) edge.setAttribute('points', '0,0 100,0 100,100 ' + off.toFixed(1) + ',100');
     }
   }
 

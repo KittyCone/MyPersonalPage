@@ -399,20 +399,26 @@ b  { font-weight: 650; }
 /* — About: upright portrait in an inverted trapezoid (wider at top) — */
 .navitem--photo {
   width: clamp(172px, 13.2vw, 230px); height: clamp(228px, 17.6vw, 306px);
-  border: 0; background: transparent;
-  /* right trapezoid: left edge slants parallel to the nav line (set precisely
-     in JS), right edge vertical. This is the fallback. */
+  border: 0; background: transparent; overflow: visible;
+}
+.navitem--photo.is-active::after { top: 8px; left: 8px; }
+/* inner wrapper carries the trapezoid clip + shadow; right edge vertical,
+   left edge parallel to the nav line (precise inset set in JS) */
+.photo-clip {
+  position: absolute; inset: 0;
   -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 48% 100%);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 48% 100%);
   filter: drop-shadow(0 20px 32px rgba(25, 35, 60, 0.26));
 }
-.navitem--photo.is-active::after { top: 8px; left: 8px; }
 .navitem-photo {
   position: absolute; inset: 0; background-color: #d4d9e3;
   background-image: url('../assets/portrait.jpg');
   background-size: cover; background-position: 50% 24%;
   transform: scaleX(-1); /* mirror so the face sits right, clear of the left slant */
 }
+/* subtle border tracing the trapezoid outline (sibling of the clip, not clipped) */
+.photo-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.photo-edge polygon { fill: none; stroke: rgba(20, 23, 28, 0.4); stroke-width: 1.5; }
 
 /* — Study: frameless country codes in flag colours — */
 .navitem--code { overflow: visible; }

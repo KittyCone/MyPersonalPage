@@ -398,7 +398,7 @@ b  { font-weight: 650; }
 
 /* — About: upright portrait in an inverted trapezoid (wider at top) — */
 .navitem--photo {
-  width: clamp(150px, 12vw, 198px); height: clamp(182px, 13.6vw, 226px);
+  width: clamp(172px, 13.2vw, 230px); height: clamp(228px, 17.6vw, 306px);
   border: 0; background: transparent;
   /* right trapezoid: left edge slants parallel to the nav line (set precisely
      in JS), right edge vertical. This is the fallback. */
@@ -410,7 +410,8 @@ b  { font-weight: 650; }
 .navitem-photo {
   position: absolute; inset: 0; background-color: #d4d9e3;
   background-image: url('../assets/portrait.jpg');
-  background-size: cover; background-position: 50% 30%;
+  background-size: cover; background-position: 50% 24%;
+  transform: scaleX(-1); /* mirror so the face sits right, clear of the left slant */
 }
 
 /* — Study: frameless country codes in flag colours — */

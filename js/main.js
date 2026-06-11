@@ -224,7 +224,9 @@
       root.style.setProperty('--mx', mxPct.toFixed(2) + '%');
       root.style.setProperty('--my', myPct.toFixed(2) + '%');
     }
-    root.style.setProperty('--par', (pos * -52).toFixed(1) + 'px');
+    /* periodic drift (period = N chapters) so the ghost loops seamlessly
+       instead of snapping from top back to bottom at the wrap */
+    root.style.setProperty('--par', (Math.sin(pos / N * Math.PI * 2) * 90).toFixed(1) + 'px');
 
     /* parallelograms ride the straight nav line: each chapter's set sits
        around the active point (t=0.5), the next set waits below the screen,
@@ -238,8 +240,16 @@
         var t = 0.5 + (k - (K - 1) / 2) * 0.14 + d * 0.80;
         if (t < -0.3 || t > 1.3) { it.style.opacity = '0'; return; }
         var pt = navAt(t, l);
-        var cx = pt[0] + it.offsetWidth / 2 + 20, cy = pt[1];
-        var sk = it.classList.contains('navitem--photo') ? 0 : a; // photo stays upright (trapezoid)
+        var isPhoto = it.classList.contains('navitem--photo');
+        var cy = pt[1], cx;
+        if (isPhoto) {
+          /* upright trapezoid: hug the line at the box top so the parallel
+             left edge stays snug against the line down its whole height */
+          cx = navXatY(cy - it.offsetHeight / 2, l) + 10 + it.offsetWidth / 2;
+        } else {
+          cx = pt[0] + it.offsetWidth / 2 + 20;
+        }
+        var sk = isPhoto ? 0 : a; // photo stays upright (trapezoid)
         it.style.opacity = '1';
         it.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) +
           'px) translate(-50%,-50%) skewX(' + sk.toFixed(2) + 'deg)';
@@ -253,6 +263,7 @@
     return { S: [0.26 * W, 1.12 * H], E: [-0.02 * W, -0.10 * H] };
   }
   function navAt(t, l) { return [l.S[0] + (l.E[0] - l.S[0]) * t, l.S[1] + (l.E[1] - l.S[1]) * t]; }
+  function navXatY(y, l) { var t = (y - l.S[1]) / (l.E[1] - l.S[1]); return l.S[0] + t * (l.E[0] - l.S[0]); }
   function navSkewDeg(l) { return Math.atan2(l.S[0] - l.E[0], l.S[1] - l.E[1]) * 180 / Math.PI; }
   function drawNavLine() {
     if (!navPathEl) return;

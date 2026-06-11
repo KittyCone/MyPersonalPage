@@ -12,6 +12,13 @@
 </head>
 <body>
 
+  <!-- Atmospheric background (cursor + scroll reactive) -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-light"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-ghost"><span>AMY</span></div>
+  </div>
+
   <!-- Fixed HUD (enhanced mode only) -->
   <div class="hud">
     <div class="hud-tl mono">AMY LIU<span class="hud-dim"> / PORTFOLIO</span></div>
@@ -20,23 +27,22 @@
     <nav class="hud-br" aria-label="Chapters">
       <span class="mono hud-counter"><span id="hud-index">00</span><span class="hud-dim"> / 04</span></span>
       <div class="hud-dots">
-        <button class="hud-dot is-on" data-index="0" aria-label="Intro"></button>
-        <button class="hud-dot" data-index="1" aria-label="About"></button>
-        <button class="hud-dot" data-index="2" aria-label="Experience"></button>
-        <button class="hud-dot" data-index="3" aria-label="Education and skills"></button>
-        <button class="hud-dot" data-index="4" aria-label="Contact"></button>
+        <button class="hud-dot is-on" data-index="0" data-cursor aria-label="Intro"></button>
+        <button class="hud-dot" data-index="1" data-cursor aria-label="About"></button>
+        <button class="hud-dot" data-index="2" data-cursor aria-label="Experience"></button>
+        <button class="hud-dot" data-index="3" data-cursor aria-label="Education and skills"></button>
+        <button class="hud-dot" data-index="4" data-cursor aria-label="Contact"></button>
       </div>
     </nav>
+    <p class="hud-colophon mono">
+      ARCHIVO · IBM PLEX MONO &nbsp;·&nbsp; VANILLA HTML/CSS/JS — NO BUILD &nbsp;·&nbsp;
+      <span class="cphex">LILY MAGENTA #D60F7E</span> &nbsp;·&nbsp; SINGAPORE 2026
+    </p>
   </div>
 
-  <!-- Transition layer: the swallowing stroke-block + morph ghosts -->
+  <!-- Transition layer: the leftmost stroke, extended -->
   <div id="fx" aria-hidden="true">
     <div id="fx-block"></div>
-    <i class="fx-ghost"></i>
-    <i class="fx-ghost"></i>
-    <i class="fx-ghost"></i>
-    <i class="fx-ghost"></i>
-    <i class="fx-ghost"></i>
   </div>
 
   <!-- Screen-reader announcement of current chapter -->
@@ -57,64 +63,69 @@
         <p class="mono logo-meta">
           <span class="logo-meta-accent">LIU QIBAIYUE</span> · SALES CONSULTANT @ ECONFLO SYSTEMS · SINGAPORE
         </p>
-        <p class="mono logo-scroll" aria-hidden="true">[ SCROLL ]</p>
+        <p class="mono logo-scroll" aria-hidden="true">SCROLL TO ENTER ↓</p>
       </div>
     </section>
 
     <!-- 01 · About -->
     <section class="chapter" id="about" data-title="About" data-count="1" aria-labelledby="h-about">
-      <aside class="panel panel--left">
-        <p class="panel-label mono">01 / PROFILE</p>
-        <p class="panel-quote">Detail-oriented and adaptable — I thrive in fast-paced environments that demand both <em>analytical thinking</em> and <em>strong communication</em>.</p>
-      </aside>
-
       <div class="tally" aria-hidden="true"><i class="bar"></i></div>
-      <h2 class="hero-line" id="h-about">About</h2>
+      <div class="hero-col">
+        <p class="eyebrow mono"><span class="ey-idx">01</span> about · focus · base</p>
+        <h2 class="hero-line" id="h-about">About</h2>
+        <p class="hero-cap mono">SINGAPORE · 01°17′N 103°51′E · OPEN TO RELOCATE</p>
+      </div>
+
+      <aside class="panel panel--left">
+        <p class="panel-label mono">PROFILE</p>
+        <p class="panel-quote">Detail-oriented and adaptable — I thrive in fast-paced environments that demand both <em>analytical thinking</em> and <em>strong communication</em>.</p>
+        <p class="stat-chip mono"><span>BSc FINANCE</span><span class="stat-val">GPA 3.33 / 4</span></p>
+      </aside>
 
       <aside class="panel panel--right">
         <p class="panel-label mono">CURRENTLY</p>
-        <dl class="fact-list">
-          <div class="fact"><dt class="mono">ROLE</dt><dd>Sales Consultant, SAP solutions</dd></div>
-          <div class="fact"><dt class="mono">AT</dt><dd>Econflo Systems Pte. Ltd.</dd></div>
-          <div class="fact"><dt class="mono">BASE</dt><dd>Singapore — on-site</dd></div>
-          <div class="fact"><dt class="mono">LANG</dt><dd>Chinese · English</dd></div>
+        <dl class="ledger">
+          <div class="led"><dt class="mono">ROLE</dt><dd>Sales Consultant · SAP</dd></div>
+          <div class="led"><dt class="mono">FIRM</dt><dd>Econflo Systems Pte. Ltd.</dd></div>
+          <div class="led"><dt class="mono">BASE</dt><dd>Singapore — on-site</dd></div>
+          <div class="led"><dt class="mono">LANG</dt><dd>中文 native · EN professional</dd></div>
         </dl>
       </aside>
     </section>
 
     <!-- 02 · Experience -->
     <section class="chapter" id="experience" data-title="Experience" data-count="2" aria-labelledby="h-exp">
-      <aside class="panel panel--left">
-        <p class="panel-label mono">02 / TRACK</p>
-        <p class="panel-quote">From banking desks to client rooms — <em>finance literacy</em> applied to people-facing work.</p>
-        <p class="panel-body mono panel-tags">BLOOMBERG · VBA · SAP · REPORTING</p>
-      </aside>
-
       <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i></div>
-      <h2 class="hero-line" id="h-exp">Work</h2>
+      <div class="hero-col">
+        <p class="eyebrow mono"><span class="ey-idx">02</span> experience · 4 roles · 3 cities</p>
+        <h2 class="hero-line" id="h-exp">Work</h2>
+        <p class="hero-cap mono">~2.5 YRS · BANKING → ENTERPRISE SAP</p>
+      </div>
+
+      <aside class="panel panel--left">
+        <p class="panel-label mono">TRACK</p>
+        <p class="panel-quote">From banking desks to client rooms — <em>finance literacy</em> applied to people-facing work.</p>
+        <p class="panel-tags mono">BLOOMBERG · VBA · SAP · REPORTING</p>
+      </aside>
 
       <aside class="panel panel--right panel--list">
         <p class="panel-label mono">EXPERIENCE LOG</p>
-        <ol class="xp-list">
-          <li class="xp">
-            <span class="xp-period mono">2025.10 — NOW</span>
-            <span class="xp-role">Sales Consultant · SAP <i class="xp-now mono">CURRENT</i></span>
-            <span class="xp-org">Econflo Systems Pte. Ltd. — Singapore</span>
+        <ol class="ledger ledger--log">
+          <li class="led led--row">
+            <span class="led-main"><b class="led-role">Sales Consultant · SAP</b><span class="led-org">Econflo Systems · Singapore</span></span>
+            <span class="led-meta mono">2025.10<br><i class="led-now">NOW</i></span>
           </li>
-          <li class="xp">
-            <span class="xp-period mono">2023.01 — 2025.04</span>
-            <span class="xp-role">Project &amp; Communications Assistant</span>
-            <span class="xp-org">Hefei Alpha Technology — reporting turnaround <b>+20%</b></span>
+          <li class="led led--row">
+            <span class="led-main"><b class="led-role">Project &amp; Comms Assistant</b><span class="led-org">Hefei Alpha Tech · reporting <em>+20%</em></span></span>
+            <span class="led-meta mono">2023.01<br>2025.04</span>
           </li>
-          <li class="xp">
-            <span class="xp-period mono">2024.06 — 2024.08</span>
-            <span class="xp-role">Personal Banking Intern</span>
-            <span class="xp-org">China Everbright Bank — 120+ daily statements · Bloomberg / VBA</span>
+          <li class="led led--row">
+            <span class="led-main"><b class="led-role">Personal Banking Intern</b><span class="led-org">China Everbright · 120+ stmts/day</span></span>
+            <span class="led-meta mono">2024.06<br>2024.08</span>
           </li>
-          <li class="xp">
-            <span class="xp-period mono">2023.10 — 2023.12</span>
-            <span class="xp-role">Customer Engagement &amp; Communication</span>
-            <span class="xp-org">New Oriental — student engagement <b>+20%</b></span>
+          <li class="led led--row">
+            <span class="led-main"><b class="led-role">Customer Engagement</b><span class="led-org">New Oriental · engagement <em>+20%</em></span></span>
+            <span class="led-meta mono">2023.10<br>2023.12</span>
           </li>
         </ol>
       </aside>
@@ -122,63 +133,79 @@
 
     <!-- 03 · Education & Skills -->
     <section class="chapter" id="education" data-title="Education and skills" data-count="3" aria-labelledby="h-edu">
-      <aside class="panel panel--left">
-        <p class="panel-label mono">03 / DEGREES</p>
-        <dl class="fact-list">
-          <div class="fact">
-            <dt class="mono">2024 — 2026</dt>
-            <dd>MSc · Rennes School of Business<span class="fact-sub">France / International Programme</span></dd>
-          </div>
-          <div class="fact">
-            <dt class="mono">2021 — 2025</dt>
-            <dd>BSc Finance · Zhejiang Wanli University<span class="fact-sub">GPA 3.33 / 4</span></dd>
-          </div>
-          <div class="fact">
-            <dt class="mono">AWARD</dt>
-            <dd>2nd Prize · Zhejiang Provincial Financial Innovation Competition</dd>
-          </div>
-        </dl>
-      </aside>
-
       <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
-      <h2 class="hero-line" id="h-edu">Study</h2>
+      <div class="hero-col">
+        <p class="eyebrow mono"><span class="ey-idx">03</span> study · skills · 2 degrees</p>
+        <h2 class="hero-line" id="h-edu">Study</h2>
+        <p class="hero-cap mono">RENNES SB · ZHEJIANG WANLI · FINANCE</p>
+      </div>
+
+      <aside class="panel panel--left">
+        <p class="panel-label mono">DEGREES</p>
+        <ol class="ledger">
+          <li class="led led--row">
+            <span class="led-main"><b class="led-role">MSc · Rennes School of Business</b><span class="led-org">France — international programme</span></span>
+            <span class="led-meta mono">2024<br>2026</span>
+          </li>
+          <li class="led led--row">
+            <span class="led-main"><b class="led-role">BSc Finance · Zhejiang Wanli</b><span class="led-org">GPA 3.33 / 4</span></span>
+            <span class="led-meta mono">2021<br>2025</span>
+          </li>
+          <li class="led led--row led--award">
+            <span class="led-main"><b class="led-role">2nd Prize · Financial Innovation</b><span class="led-org">Zhejiang Provincial Competition</span></span>
+            <span class="led-meta mono">AWARD</span>
+          </li>
+        </ol>
+      </aside>
 
       <aside class="panel panel--right">
         <p class="panel-label mono">TOOLKIT</p>
-        <ul class="skill-tags">
-          <li class="mono">SAP</li>
-          <li class="mono">EXCEL</li>
-          <li class="mono">BLOOMBERG</li>
-          <li class="mono">VBA</li>
-          <li class="mono">EVIEWS</li>
-          <li class="mono">PROJECT MGMT</li>
-          <li class="mono">PUBLIC SPEAKING</li>
-          <li class="mono">COMMUNICATION</li>
-        </ul>
+        <div class="tax">
+          <p class="tax-head mono">TOOLS <span>· 5</span></p>
+          <ul class="skill-tags">
+            <li class="mono">SAP</li><li class="mono">EXCEL</li><li class="mono">BLOOMBERG</li><li class="mono">VBA</li><li class="mono">EVIEWS</li>
+          </ul>
+          <p class="tax-head mono">PEOPLE <span>· 3</span></p>
+          <ul class="skill-tags">
+            <li class="mono">PROJECT MGMT</li><li class="mono">PUBLIC SPEAKING</li><li class="mono">COMMUNICATION</li>
+          </ul>
+        </div>
       </aside>
     </section>
 
-    <!-- 04 · Contact (single left panel, per wireframe) -->
+    <!-- 04 · Contact -->
     <section class="chapter" id="contact" data-title="Contact" data-count="4" aria-labelledby="h-contact">
+      <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
+      <div class="hero-col">
+        <p class="eyebrow mono"><span class="ey-idx">04</span> signal · open to talk</p>
+        <h2 class="hero-line" id="h-contact">Hello</h2>
+        <p class="hero-cap mono">SAP · ENTERPRISE SALES · &amp; EVERYTHING BETWEEN</p>
+      </div>
+
       <aside class="panel panel--left">
-        <p class="panel-label mono">04 / SIGNAL</p>
-        <p class="panel-quote">Open to conversations about <em>SAP</em>, <em>enterprise sales</em> and everything in between.</p>
-        <dl class="fact-list">
-          <div class="fact"><dt class="mono">CITY</dt><dd>Singapore</dd></div>
-          <div class="fact"><dt class="mono">LINK</dt><dd><a href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener">linkedin.com/in/liuqibaiyue0512</a></dd></div>
-        </dl>
-        <a class="contact-cta" href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener">
+        <p class="panel-label mono">SIGNAL</p>
+        <p class="panel-quote">Open to conversations about <em>SAP</em>, <em>enterprise sales</em> and finance-driven roles.</p>
+        <a class="contact-cta" href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener" data-cursor>
           <span class="mono">CONNECT ON LINKEDIN</span>
           <span class="contact-cta-arrow" aria-hidden="true">→</span>
         </a>
-        <p class="panel-body panel-loop mono">KEEP SCROLLING — THE PAGE STARTS OVER ↻</p>
       </aside>
 
-      <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
-      <h2 class="hero-line" id="h-contact">Hello</h2>
+      <aside class="panel panel--right">
+        <p class="panel-label mono">COORDINATES</p>
+        <dl class="ledger">
+          <div class="led"><dt class="mono">CITY</dt><dd>Singapore</dd></div>
+          <div class="led"><dt class="mono">REACH</dt><dd><a href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener" data-cursor>in/liuqibaiyue0512</a></dd></div>
+          <div class="led"><dt class="mono">STATUS</dt><dd>Open · responding</dd></div>
+          <div class="led"><dt class="mono">LOOP</dt><dd>Keep scrolling — starts over ↻</dd></div>
+        </dl>
+      </aside>
     </section>
 
   </main>
+
+  <!-- custom cursor (desktop enhanced only) -->
+  <div id="cursor" aria-hidden="true"></div>
 
   <script src="js/main.js"></script>
 </body>

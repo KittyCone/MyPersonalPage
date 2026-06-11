@@ -239,9 +239,10 @@
         if (t < -0.3 || t > 1.3) { it.style.opacity = '0'; return; }
         var pt = navAt(t, l);
         var cx = pt[0] + it.offsetWidth / 2 + 20, cy = pt[1];
+        var sk = it.classList.contains('navitem--photo') ? 0 : a; // photo stays upright (trapezoid)
         it.style.opacity = '1';
         it.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) +
-          'px) translate(-50%,-50%) skewX(' + a.toFixed(2) + 'deg)';
+          'px) translate(-50%,-50%) skewX(' + sk.toFixed(2) + 'deg)';
       });
     }
   }

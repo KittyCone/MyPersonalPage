@@ -22,6 +22,11 @@
   src: url('../assets/fonts/ibm-plex-mono-500.woff2') format('woff2');
   font-weight: 500; font-style: normal; font-display: swap;
 }
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../assets/fonts/newsreader-400.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
 
 /* ---------- tokens ---------- */
 :root {
@@ -150,10 +155,11 @@ b  { font-weight: 650; }
 .logo-scroll { color: var(--ink-faint); }
 
 .logo-tagline {
-  font-size: clamp(0.78rem, 1.02vw, 1rem); font-weight: 450; line-height: 1.4;
-  text-align: center; color: var(--ink-faint); max-width: 40ch; letter-spacing: 0.01em;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(0.88rem, 1.05vw, 1.1rem); font-weight: 400; line-height: 1.4;
+  text-align: center; color: var(--ink-faint); max-width: 48ch; letter-spacing: 0.15em;
 }
-.logo-tagline em { color: var(--accent-deep); font-weight: 600; }
+.logo-tagline em { color: var(--accent-deep); font-style: normal; }
 
 /* ---------- tally strokes — the mark's own strokes ---------- */
 .tally { position: relative; width: calc(305 * var(--ms)); height: calc(286 * var(--ms)); flex-shrink: 0; }
@@ -390,12 +396,19 @@ b  { font-weight: 650; }
 .navitem--card .navitem-inner > span { font-size: 0.64rem; color: var(--ink-soft); line-height: 1.35; }
 .navitem--card .navitem-m { margin-top: 4px; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.02em; color: var(--accent-deep); }
 
-/* — About: portrait frame (drop assets/amy-portrait.jpg), sheared — */
-.navitem--photo { border: 1.5px solid var(--ink); background: var(--bg-2); }
+/* — About: upright portrait in an inverted trapezoid (wider at top) — */
+.navitem--photo {
+  width: clamp(140px, 11vw, 178px); height: clamp(190px, 14.8vw, 240px);
+  border: 0; background: transparent;
+  -webkit-clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+  filter: drop-shadow(0 20px 32px rgba(25, 35, 60, 0.26));
+}
+.navitem--photo.is-active::after { top: 8px; left: 8px; }
 .navitem-photo {
   position: absolute; inset: 0; background-color: #d4d9e3;
-  background-image: url('../assets/amy-portrait.jpg');
-  background-size: cover; background-position: center;
+  background-image: url('../assets/portrait.jpg');
+  background-size: cover; background-position: 50% 30%;
 }
 
 /* — Study: frameless country codes in flag colours — */

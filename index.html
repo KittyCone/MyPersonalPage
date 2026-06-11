@@ -12,18 +12,8 @@
 </head>
 <body>
 
-  <!-- SVG defs shared by logotype / tally accents -->
-  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-    <defs>
-      <linearGradient id="amy-grad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#D60F7E"/>
-        <stop offset="1" stop-color="#7A2BF0"/>
-      </linearGradient>
-    </defs>
-  </svg>
-
   <!-- Fixed HUD (enhanced mode only) -->
-  <div class="hud" aria-hidden="false">
+  <div class="hud">
     <div class="hud-tl mono">AMY LIU<span class="hud-dim"> / PORTFOLIO</span></div>
     <div class="hud-tr mono">SGP · 01°17′N 103°51′E</div>
     <div class="hud-bl mono" id="hud-hint">SCROLL <span class="hud-arrow">↓</span></div>
@@ -39,32 +29,31 @@
     </nav>
   </div>
 
-  <!-- Wipe transition layer -->
-  <div class="wiper" data-dir="fwd" aria-hidden="true"></div>
+  <!-- Transition layer: the swallowing stroke-block + morph ghosts -->
+  <div id="fx" aria-hidden="true">
+    <div id="fx-block"></div>
+    <i class="fx-ghost"></i>
+    <i class="fx-ghost"></i>
+    <i class="fx-ghost"></i>
+    <i class="fx-ghost fx-ghost--grad"></i>
+    <i class="fx-ghost fx-ghost--arm"></i>
+  </div>
 
   <!-- Screen-reader announcement of current chapter -->
   <p class="sr-only" aria-live="polite" id="chapter-live"></p>
 
   <main id="stage" class="stage">
 
-    <!-- 00 · Logotype -->
+    <!-- 00 · Logotype (the mark is the user's own design — do not restyle) -->
     <section class="chapter chapter--logo" id="top" data-title="Intro" aria-label="Intro">
-      <div class="chapter-inner logo-inner">
-        <svg class="amy-mark" viewBox="0 0 440 212" role="img" aria-label="AMY">
-          <defs>
-            <linearGradient id="amy-grad-tail" gradientUnits="userSpaceOnUse" x1="362" y1="110" x2="362" y2="194">
-              <stop offset="0" stop-color="#D60F7E"/>
-              <stop offset="1" stop-color="#7A2BF0"/>
-            </linearGradient>
-          </defs>
-          <g fill="none" stroke="currentColor" stroke-width="30">
-            <path d="M22 194 L78 18 L134 194"/>
-            <path d="M62 134 L104 134" stroke-width="20"/>
-            <path d="M168 194 L168 18 L222 132 L276 18 L276 194"/>
-            <path d="M312 18 L362 110 L412 18"/>
-            <path d="M362 110 L362 194" stroke="url(#amy-grad-tail)"/>
-          </g>
-        </svg>
+      <svg class="amy-mark" viewBox="0 0 320 286" role="img" aria-label="AMY" preserveAspectRatio="xMinYMid meet">
+        <g fill="currentColor">
+          <path d="M15 0 L116 0 L131 286 L81 286 L65 14 L50 286 L0 286 Z"/>
+          <path d="M132 0 L182 0 L197 286 L146 286 Z"/>
+          <path d="M197 0 L248 0 L261 121 L269 3 L319 3 L312 143 L305 286 L254 286 L262 142 L212 140 Z"/>
+        </g>
+      </svg>
+      <div class="logo-meta-wrap">
         <p class="mono logo-meta">
           <span class="logo-meta-accent">LIU QIBAIYUE</span> · SALES CONSULTANT @ ECONFLO SYSTEMS · SINGAPORE
         </p>
@@ -73,146 +62,126 @@
     </section>
 
     <!-- 01 · About -->
-    <section class="chapter" id="about" data-title="About" aria-labelledby="h-about">
-      <div class="chapter-inner chapter-grid">
-        <aside class="panel panel--left">
-          <p class="panel-label mono">01 / PROFILE</p>
-          <p class="panel-quote">Detail-oriented and adaptable — I thrive in fast-paced environments that demand both <em>analytical thinking</em> and <em>strong communication</em>.</p>
-          <p class="panel-body">A proactive approach to problem-solving, whether working with numbers or people. Collaboration as a driver of efficiency and growth.</p>
-        </aside>
+    <section class="chapter" id="about" data-title="About" data-count="1" aria-labelledby="h-about">
+      <aside class="panel panel--left">
+        <p class="panel-label mono">01 / PROFILE</p>
+        <p class="panel-quote">Detail-oriented and adaptable — I thrive in fast-paced environments that demand both <em>analytical thinking</em> and <em>strong communication</em>.</p>
+        <p class="panel-body">A proactive approach to problem-solving, whether working with numbers or people. Collaboration as a driver of efficiency and growth.</p>
+      </aside>
 
-        <div class="hero-block">
-          <div class="tally" aria-hidden="true"><i class="bar"></i></div>
-          <h2 class="hero-line" id="h-about">About</h2>
-        </div>
+      <div class="tally" aria-hidden="true"><i class="bar"></i></div>
+      <h2 class="hero-line" id="h-about">About</h2>
 
-        <aside class="panel panel--right">
-          <p class="panel-label mono">CURRENTLY</p>
-          <dl class="fact-list">
-            <div class="fact"><dt class="mono">ROLE</dt><dd>Sales Consultant, SAP solutions</dd></div>
-            <div class="fact"><dt class="mono">AT</dt><dd>Econflo Systems Pte. Ltd.</dd></div>
-            <div class="fact"><dt class="mono">BASE</dt><dd>Singapore — on-site</dd></div>
-            <div class="fact"><dt class="mono">LANG</dt><dd>Chinese · English</dd></div>
-          </dl>
-        </aside>
-      </div>
+      <aside class="panel panel--right">
+        <p class="panel-label mono">CURRENTLY</p>
+        <dl class="fact-list">
+          <div class="fact"><dt class="mono">ROLE</dt><dd>Sales Consultant, SAP solutions</dd></div>
+          <div class="fact"><dt class="mono">AT</dt><dd>Econflo Systems Pte. Ltd.</dd></div>
+          <div class="fact"><dt class="mono">BASE</dt><dd>Singapore — on-site</dd></div>
+          <div class="fact"><dt class="mono">LANG</dt><dd>Chinese · English</dd></div>
+        </dl>
+      </aside>
     </section>
 
     <!-- 02 · Experience -->
-    <section class="chapter" id="experience" data-title="Experience" aria-labelledby="h-exp">
-      <div class="chapter-inner chapter-grid chapter-grid--wide-right">
-        <aside class="panel panel--left">
-          <p class="panel-label mono">02 / TRACK</p>
-          <p class="panel-quote">From banking desks to client rooms — <em>finance literacy</em> applied to people-facing work.</p>
-          <p class="panel-body mono panel-tags">BLOOMBERG · VBA · SAP · REPORTING</p>
-        </aside>
+    <section class="chapter" id="experience" data-title="Experience" data-count="2" aria-labelledby="h-exp">
+      <aside class="panel panel--left">
+        <p class="panel-label mono">02 / TRACK</p>
+        <p class="panel-quote">From banking desks to client rooms — <em>finance literacy</em> applied to people-facing work.</p>
+        <p class="panel-body mono panel-tags">BLOOMBERG · VBA · SAP · REPORTING</p>
+      </aside>
 
-        <div class="hero-block">
-          <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i></div>
-          <h2 class="hero-line" id="h-exp">Work</h2>
-        </div>
+      <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i></div>
+      <h2 class="hero-line" id="h-exp">Work</h2>
 
-        <aside class="panel panel--right panel--list">
-          <p class="panel-label mono">EXPERIENCE LOG</p>
-          <ol class="xp-list">
-            <li class="xp">
-              <span class="xp-period mono">2025.10 — NOW</span>
-              <span class="xp-role">Sales Consultant · SAP <i class="xp-now mono">CURRENT</i></span>
-              <span class="xp-org">Econflo Systems Pte. Ltd. — Singapore</span>
-            </li>
-            <li class="xp">
-              <span class="xp-period mono">2023.01 — 2025.04</span>
-              <span class="xp-role">Project &amp; Communications Assistant</span>
-              <span class="xp-org">Hefei Alpha Technology — reporting turnaround <b>+20%</b></span>
-            </li>
-            <li class="xp">
-              <span class="xp-period mono">2024.06 — 2024.08</span>
-              <span class="xp-role">Personal Banking Intern</span>
-              <span class="xp-org">China Everbright Bank — 120+ daily statements · Bloomberg / VBA</span>
-            </li>
-            <li class="xp">
-              <span class="xp-period mono">2024.01 — 2024.03</span>
-              <span class="xp-role">Retail Marketing &amp; Communications</span>
-              <span class="xp-org">Anhui Hongchao Construction — foot traffic <b>+15%</b></span>
-            </li>
-            <li class="xp">
-              <span class="xp-period mono">2023.10 — 2023.12</span>
-              <span class="xp-role">Customer Engagement &amp; Communication</span>
-              <span class="xp-org">New Oriental — student engagement <b>+20%</b></span>
-            </li>
-          </ol>
-        </aside>
-      </div>
+      <aside class="panel panel--right panel--list">
+        <p class="panel-label mono">EXPERIENCE LOG</p>
+        <ol class="xp-list">
+          <li class="xp">
+            <span class="xp-period mono">2025.10 — NOW</span>
+            <span class="xp-role">Sales Consultant · SAP <i class="xp-now mono">CURRENT</i></span>
+            <span class="xp-org">Econflo Systems Pte. Ltd. — Singapore</span>
+          </li>
+          <li class="xp">
+            <span class="xp-period mono">2023.01 — 2025.04</span>
+            <span class="xp-role">Project &amp; Communications Assistant</span>
+            <span class="xp-org">Hefei Alpha Technology — reporting turnaround <b>+20%</b></span>
+          </li>
+          <li class="xp">
+            <span class="xp-period mono">2024.06 — 2024.08</span>
+            <span class="xp-role">Personal Banking Intern</span>
+            <span class="xp-org">China Everbright Bank — 120+ daily statements · Bloomberg / VBA</span>
+          </li>
+          <li class="xp">
+            <span class="xp-period mono">2024.01 — 2024.03</span>
+            <span class="xp-role">Retail Marketing &amp; Communications</span>
+            <span class="xp-org">Anhui Hongchao Construction — foot traffic <b>+15%</b></span>
+          </li>
+          <li class="xp">
+            <span class="xp-period mono">2023.10 — 2023.12</span>
+            <span class="xp-role">Customer Engagement &amp; Communication</span>
+            <span class="xp-org">New Oriental — student engagement <b>+20%</b></span>
+          </li>
+        </ol>
+      </aside>
     </section>
 
     <!-- 03 · Education & Skills -->
-    <section class="chapter" id="education" data-title="Education and skills" aria-labelledby="h-edu">
-      <div class="chapter-inner chapter-grid">
-        <aside class="panel panel--left">
-          <p class="panel-label mono">03 / DEGREES</p>
-          <dl class="fact-list">
-            <div class="fact">
-              <dt class="mono">2024 — 2026</dt>
-              <dd>MSc · Rennes School of Business<span class="fact-sub">France / International Programme</span></dd>
-            </div>
-            <div class="fact">
-              <dt class="mono">2021 — 2025</dt>
-              <dd>BSc Finance · Zhejiang Wanli University<span class="fact-sub">GPA 3.33 / 4</span></dd>
-            </div>
-            <div class="fact">
-              <dt class="mono">AWARD</dt>
-              <dd>2nd Prize · Zhejiang Provincial Financial Innovation Competition</dd>
-            </div>
-          </dl>
-        </aside>
+    <section class="chapter" id="education" data-title="Education and skills" data-count="3" aria-labelledby="h-edu">
+      <aside class="panel panel--left">
+        <p class="panel-label mono">03 / DEGREES</p>
+        <dl class="fact-list">
+          <div class="fact">
+            <dt class="mono">2024 — 2026</dt>
+            <dd>MSc · Rennes School of Business<span class="fact-sub">France / International Programme</span></dd>
+          </div>
+          <div class="fact">
+            <dt class="mono">2021 — 2025</dt>
+            <dd>BSc Finance · Zhejiang Wanli University<span class="fact-sub">GPA 3.33 / 4</span></dd>
+          </div>
+          <div class="fact">
+            <dt class="mono">AWARD</dt>
+            <dd>2nd Prize · Zhejiang Provincial Financial Innovation Competition</dd>
+          </div>
+        </dl>
+      </aside>
 
-        <div class="hero-block">
-          <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
-          <h2 class="hero-line" id="h-edu">Study</h2>
-        </div>
+      <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
+      <h2 class="hero-line" id="h-edu">Study</h2>
 
-        <aside class="panel panel--right">
-          <p class="panel-label mono">TOOLKIT</p>
-          <ul class="skill-tags">
-            <li class="mono">SAP</li>
-            <li class="mono">EXCEL</li>
-            <li class="mono">BLOOMBERG</li>
-            <li class="mono">VBA</li>
-            <li class="mono">EVIEWS</li>
-            <li class="mono">PROJECT MGMT</li>
-            <li class="mono">PUBLIC SPEAKING</li>
-            <li class="mono">COMMUNICATION</li>
-          </ul>
-        </aside>
-      </div>
+      <aside class="panel panel--right">
+        <p class="panel-label mono">TOOLKIT</p>
+        <ul class="skill-tags">
+          <li class="mono">SAP</li>
+          <li class="mono">EXCEL</li>
+          <li class="mono">BLOOMBERG</li>
+          <li class="mono">VBA</li>
+          <li class="mono">EVIEWS</li>
+          <li class="mono">PROJECT MGMT</li>
+          <li class="mono">PUBLIC SPEAKING</li>
+          <li class="mono">COMMUNICATION</li>
+        </ul>
+      </aside>
     </section>
 
-    <!-- 04 · Contact -->
-    <section class="chapter" id="contact" data-title="Contact" aria-labelledby="h-contact">
-      <div class="chapter-inner chapter-grid">
-        <aside class="panel panel--left">
-          <p class="panel-label mono">04 / SIGNAL</p>
-          <p class="panel-quote">Open to conversations about <em>SAP</em>, <em>enterprise sales</em> and everything in between.</p>
-          <a class="contact-cta" href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener">
-            <span class="mono">CONNECT ON LINKEDIN</span>
-            <span class="contact-cta-arrow" aria-hidden="true">→</span>
-          </a>
-        </aside>
+    <!-- 04 · Contact (single left panel, per wireframe) -->
+    <section class="chapter" id="contact" data-title="Contact" data-count="4" aria-labelledby="h-contact">
+      <aside class="panel panel--left">
+        <p class="panel-label mono">04 / SIGNAL</p>
+        <p class="panel-quote">Open to conversations about <em>SAP</em>, <em>enterprise sales</em> and everything in between.</p>
+        <dl class="fact-list">
+          <div class="fact"><dt class="mono">CITY</dt><dd>Singapore</dd></div>
+          <div class="fact"><dt class="mono">LINK</dt><dd><a href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener">linkedin.com/in/liuqibaiyue0512</a></dd></div>
+        </dl>
+        <a class="contact-cta" href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener">
+          <span class="mono">CONNECT ON LINKEDIN</span>
+          <span class="contact-cta-arrow" aria-hidden="true">→</span>
+        </a>
+        <p class="panel-body panel-loop mono">KEEP SCROLLING — THE PAGE STARTS OVER ↻</p>
+      </aside>
 
-        <div class="hero-block">
-          <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
-          <h2 class="hero-line" id="h-contact">Hello</h2>
-        </div>
-
-        <aside class="panel panel--right">
-          <p class="panel-label mono">COORDINATES</p>
-          <dl class="fact-list">
-            <div class="fact"><dt class="mono">CITY</dt><dd>Singapore</dd></div>
-            <div class="fact"><dt class="mono">LINK</dt><dd><a href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener">linkedin.com/in/liuqibaiyue0512</a></dd></div>
-            <div class="fact"><dt class="mono">LOOP</dt><dd>Keep scrolling — the page starts over.</dd></div>
-          </dl>
-        </aside>
-      </div>
+      <div class="tally" aria-hidden="true"><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
+      <h2 class="hero-line" id="h-contact">Hello</h2>
     </section>
 
   </main>

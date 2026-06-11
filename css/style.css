@@ -1,6 +1,8 @@
 /* ============================================================
    AMY — single-page portfolio
    Swiss graphic × tech · icy light ground · lily magenta accent
+   Layout: a shared "rail" anchors the logotype strokes, the
+   tally bars and the hero lines on identical x positions.
    ============================================================ */
 
 /* ---------- fonts ---------- */
@@ -40,11 +42,16 @@
   --accent-2: #7A2BF0;
   --grad: linear-gradient(135deg, #D60F7E 0%, #7A2BF0 100%);
 
-  --bar-skew: -12deg;
+  /* mark geometry: --ms = px per viewBox unit (viewBox 320 x 286).
+     Stroke ground positions (vb): 0 / 81 / 146 / 254, width ~50.
+     These numbers come from tracing the user's own logotype. */
+  --ms: 0.55px;
+  --rail-x: clamp(230px, 26vw, 440px);
+  --bar-w: calc(38 * var(--ms));
+  --bar-h: clamp(110px, 20vh, 200px);
+  --bar-skew: -8deg;
   --hero-skew: -8deg;
-  --bar-w: clamp(13px, 1.8vw, 24px);
-  --bar-gap: clamp(9px, 1.3vw, 17px);
-  --bar-h: clamp(150px, 30vh, 310px);
+  --hero-gap: clamp(28px, 3vw, 52px);
 
   --font-sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Plex Mono', 'Courier New', monospace;
@@ -59,9 +66,11 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
+  background-color: var(--bg);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -76,6 +85,7 @@ body {
   background-size: 100% 100%, 48px 48px, 48px 48px;
   background-attachment: fixed;
   line-height: 1.55;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -102,56 +112,31 @@ b  { font-weight: 650; color: var(--accent-deep); }
 }
 
 /* ============================================================
-   chapters — baseline = normal document flow (no-JS / SEO)
+   chapters — base = stacked scrolling document (mobile / no-JS
+   / narrow windows). Desktop rail layout comes in @media below.
    ============================================================ */
 .chapter {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: clamp(18px, 3vh, 30px);
   padding: var(--pad);
   position: relative;
   overflow: hidden;
 }
 
-.chapter-inner { width: 100%; max-width: 1340px; min-width: 0; }
-
-/* enhanced mode: fixed deck, one visible chapter */
-.js-enhanced body,
-body.js-enhanced { overflow: hidden; overscroll-behavior: none; }
-
-.js-enhanced .stage { touch-action: none; }
-
-.js-enhanced .chapter {
-  position: fixed;
-  inset: 0;
-  height: 100vh;
-  height: 100dvh;
-  visibility: hidden;
-  z-index: 1;
-}
-.js-enhanced .chapter.is-active { visibility: visible; }
-
-/* ============================================================
-   00 · logotype chapter
-   ============================================================ */
-.logo-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(28px, 5vh, 52px);
-  text-align: center;
-}
-
+/* ---------- logotype (the user's own mark — never distort) ---------- */
 .amy-mark {
-  width: clamp(250px, 42vw, 580px);
+  width: min(72vw, 380px);
   height: auto;
   color: var(--ink);
-  transform: skewX(var(--hero-skew));
-  overflow: visible;
+  flex-shrink: 0;
 }
 
+.logo-meta-wrap { text-align: center; display: grid; gap: 14px; }
 .logo-meta { color: var(--ink-soft); }
 .logo-meta-accent { color: var(--accent-deep); font-weight: 500; }
 
@@ -164,57 +149,39 @@ body.js-enhanced { overflow: hidden; overscroll-behavior: none; }
   50%      { transform: translateY(7px); opacity: 1; }
 }
 
-/* ============================================================
-   content chapters — [panel] [tally + HERO] [panel]
-   ============================================================ */
-.chapter-grid {
-  display: grid;
-  grid-template-columns: minmax(200px, 290px) 1fr minmax(210px, 320px);
-  align-items: center;
-  gap: clamp(24px, 3.5vw, 56px);
-}
-.chapter-grid > * { min-width: 0; }
-.chapter-grid--wide-right {
-  grid-template-columns: minmax(190px, 260px) 1fr minmax(280px, 430px);
-}
-
-.hero-block {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(20px, 3.2vw, 56px);
-  min-width: 0;
-}
-
-/* tally strokes — same DNA as the logotype bars */
-.tally { display: flex; gap: var(--bar-gap); flex-shrink: 0; }
-
-.tally .bar {
-  display: block;
-  width: var(--bar-w);
+/* ---------- tally strokes — same ground x as the mark strokes ---------- */
+.tally {
+  position: relative;
+  width: calc(305 * var(--ms));
   height: var(--bar-h);
+  flex-shrink: 0;
+}
+.tally .bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: var(--bar-w);
   background: var(--ink);
   transform: skewX(var(--bar-skew));
-  transform-origin: bottom center;
-  transition: transform 0.55s var(--ease-out);
+  transform-origin: bottom left;
 }
+/* ground anchors = stroke positions (vb) + 6 to center inside the stroke */
+.tally .bar:nth-child(1) { left: calc(6   * var(--ms)); }
+.tally .bar:nth-child(2) { left: calc(87  * var(--ms)); }
+.tally .bar:nth-child(3) { left: calc(152 * var(--ms)); }
+.tally .bar:nth-child(4) { left: calc(260 * var(--ms)); }
 .tally .bar:last-child { background: var(--grad); }
 
-/* hero line */
+/* ---------- hero line ---------- */
 .hero-line {
-  font-size: clamp(3rem, 9.2vw, 8.4rem);
+  font-size: clamp(2.4rem, 9vw, 4rem);
   font-weight: 860;
-  font-stretch: 110%;
   line-height: 0.92;
   letter-spacing: -0.015em;
   text-transform: uppercase;
   transform: skewX(var(--hero-skew));
   white-space: nowrap;
-  clip-path: inset(-12% -14% -12% -14%);
-  transition:
-    clip-path 0.52s var(--ease-wipe) 0.1s,
-    transform 0.45s var(--ease-wipe),
-    opacity   0.3s ease;
+  text-align: center;
 }
 
 /* ---------- panels ---------- */
@@ -223,10 +190,9 @@ body.js-enhanced { overflow: hidden; overscroll-behavior: none; }
   border: 1px solid var(--line);
   padding: clamp(18px, 2vw, 28px);
   position: relative;
+  width: min(100%, 560px);
   box-shadow: 0 1px 0 rgba(20, 30, 50, 0.04), 0 12px 32px -24px rgba(20, 30, 50, 0.35);
-  transition: opacity 0.4s ease, transform 0.5s var(--ease-out);
 }
-/* corner tick — top-left */
 .panel::before {
   content: '';
   position: absolute;
@@ -251,6 +217,7 @@ body.js-enhanced { overflow: hidden; overscroll-behavior: none; }
 
 .panel-body { font-size: 0.85rem; color: var(--ink-soft); }
 .panel-tags { color: var(--ink-faint); letter-spacing: 0.12em; }
+.panel-loop { margin-top: 1em; font-size: 0.6rem; color: var(--ink-faint); }
 
 /* fact lists */
 .fact-list { display: flex; flex-direction: column; gap: 0.85em; }
@@ -304,7 +271,7 @@ body.js-enhanced { overflow: hidden; overscroll-behavior: none; }
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  margin-top: 0.6em;
+  margin-top: 1em;
   padding: 12px 18px;
   background: var(--ink);
   color: #fff;
@@ -321,100 +288,122 @@ body.js-enhanced { overflow: hidden; overscroll-behavior: none; }
 .contact-cta:hover .contact-cta-arrow { transform: translateX(5px); }
 
 /* ============================================================
-   wiper — the swallowing block
+   desktop rail layout (≥1024px): mark / bars / hero share x
    ============================================================ */
-.wiper {
+@media (min-width: 1024px) and (min-height: 540px) {
+  :root {
+    --ms: clamp(0.78px, 0.077vw, 1.3px);
+    --bar-h: clamp(140px, 26vh, 280px);
+  }
+
+  .chapter { display: block; }
+
+  /* mark anchored on the rail; stroke grounds = rail + P*ms */
+  .amy-mark {
+    position: absolute;
+    left: var(--rail-x);
+    top: 50%;
+    transform: translateY(-50%);
+    width: calc(320 * var(--ms));
+    height: calc(286 * var(--ms));
+  }
+
+  .logo-meta-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 9vh;
+    transform: translateX(-50%);
+  }
+
+  .tally {
+    position: absolute;
+    left: var(--rail-x);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .hero-line {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) skewX(var(--hero-skew));
+    font-size: clamp(2.8rem, 7.6vw, 7rem);
+    text-align: left;
+  }
+  /* hero starts right after the k-th stroke's ground (vb right edges) */
+  .chapter[data-count="1"] .hero-line { left: calc(var(--rail-x) + 50  * var(--ms) + var(--hero-gap)); }
+  .chapter[data-count="2"] .hero-line { left: calc(var(--rail-x) + 131 * var(--ms) + var(--hero-gap)); }
+  .chapter[data-count="3"] .hero-line { left: calc(var(--rail-x) + 197 * var(--ms) + var(--hero-gap)); }
+  .chapter[data-count="4"] .hero-line { left: calc(var(--rail-x) + 305 * var(--ms) + var(--hero-gap)); }
+
+  /* panels pushed to the edges, clear of the hero center */
+  .panel--left {
+    position: absolute;
+    left: var(--pad);
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(300px, calc(var(--rail-x) - var(--pad) - 72px));
+  }
+  .panel--right {
+    position: absolute;
+    right: var(--pad);
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(250px, 21vw, 330px);
+  }
+}
+
+/* ============================================================
+   enhanced mode (JS, desktop only): fixed deck of chapters
+   ============================================================ */
+.js-enhanced body { overflow: hidden; overscroll-behavior: none; }
+.js-enhanced .stage { touch-action: none; }
+
+.js-enhanced .chapter {
   position: fixed;
-  inset: -2px;
-  z-index: 60;
-  background: var(--ink);
-  transform: translateX(112%);
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  visibility: hidden;
+  z-index: 1;
+}
+.js-enhanced .chapter.is-active { visibility: visible; }
+
+/* ---------- transition layer ---------- */
+#fx {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
   pointer-events: none;
+  perspective: 1400px;
   display: none;
 }
-.js-enhanced .wiper { display: block; }
+.js-enhanced #fx { display: block; }
 
-.wiper::before {
+#fx-block {
+  position: fixed;
+  background: var(--ink);
+  transform: skewX(var(--bar-skew));
+  transform-origin: bottom left;
+  opacity: 0;
+  will-change: width, opacity;
+}
+#fx-block::after { /* leading edge */
   content: '';
   position: absolute;
-  top: 0; bottom: 0; left: -5px;
-  width: 5px;
-  background: var(--grad);
-}
-.wiper::after { /* trailing edge for the back direction */
-  content: '';
-  position: absolute;
-  top: 0; bottom: 0; right: -5px;
-  width: 5px;
+  top: 0; bottom: 0; right: -4px;
+  width: 4px;
   background: var(--grad);
 }
 
-.wiper.is-covering,
-.wiper.is-exiting { transition: transform 0.5s var(--ease-wipe); }
-
-.wiper.is-covering { transform: translateX(0); }
-.wiper.is-exiting  { transform: translateX(-112%); }
-
-.wiper[data-dir="back"] { transform: translateX(-112%); }
-.wiper[data-dir="back"].is-covering { transform: translateX(0); }
-.wiper[data-dir="back"].is-exiting  { transform: translateX(112%); }
-
-/* ---------- leaving: cards & bars fade, hero gets dragged in ---------- */
-.chapter.is-leaving .panel {
+.fx-ghost {
+  position: fixed;
+  background: var(--ink);
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.28s ease, transform 0.32s ease;
+  transform-origin: bottom left;
+  will-change: transform, opacity;
 }
-.chapter.is-leaving .tally .bar {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.chapter.is-leaving .hero-line {
-  transform: skewX(var(--hero-skew)) translateX(3.5vw);
-}
-.chapter.is-leaving[data-going="back"] .hero-line {
-  transform: skewX(var(--hero-skew)) translateX(-3.5vw);
-}
-.chapter.is-leaving .logo-inner {
-  opacity: 0.4;
-  transition: opacity 0.4s ease;
-}
-
-/* ---------- entering: pre-states (applied while hidden) ---------- */
-.chapter.is-entering .hero-line {
-  clip-path: inset(-12% 114% -12% -14%);
-  transition: none;
-}
-.chapter.is-entering .tally .bar {
-  transform: skewX(var(--bar-skew)) scaleY(0);
-  transition: none;
-}
-.chapter.is-entering .panel {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: none;
-}
-.chapter.is-entering .logo-inner > * {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: none;
-}
-
-/* reveal choreography once .is-entering is lifted */
-.chapter.is-active .tally .bar:nth-child(1) { transition-delay: 0.16s; }
-.chapter.is-active .tally .bar:nth-child(2) { transition-delay: 0.23s; }
-.chapter.is-active .tally .bar:nth-child(3) { transition-delay: 0.30s; }
-.chapter.is-active .tally .bar:nth-child(4) { transition-delay: 0.40s; }
-
-.chapter.is-active .panel--left  { transition-delay: 0.34s; }
-.chapter.is-active .panel--right { transition-delay: 0.42s; }
-
-.chapter.is-active .logo-inner > * {
-  transition: opacity 0.5s ease, transform 0.55s var(--ease-out);
-}
-.chapter.is-active .logo-inner > *:nth-child(1) { transition-delay: 0.12s; }
-.chapter.is-active .logo-inner > *:nth-child(2) { transition-delay: 0.3s; }
-.chapter.is-active .logo-inner > *:nth-child(3) { transition-delay: 0.45s; }
+.fx-ghost--grad { background: var(--grad); }
 
 /* ============================================================
    HUD
@@ -441,7 +430,7 @@ body.js-enhanced { overflow: hidden; overscroll-behavior: none; }
 
 .hud-dots { display: flex; gap: 6px; }
 .hud-dot {
-  width: 30px; height: 30px;
+  width: 26px; height: 26px;
   border: 0;
   background: transparent;
   position: relative;
@@ -451,44 +440,20 @@ body.js-enhanced { overflow: hidden; overscroll-behavior: none; }
 .hud-dot::after {
   content: '';
   position: absolute;
-  inset: 11px 10px;
+  inset: 10px 9px;
   background: var(--ink-faint);
   transform: skewX(var(--bar-skew));
   transition: background-color 0.25s ease, inset 0.25s var(--ease-out);
 }
 .hud-dot:hover::after { background: var(--ink); }
-.hud-dot.is-on::after { background: var(--accent); inset: 6px 10px; }
+.hud-dot.is-on::after { background: var(--accent); inset: 5px 9px; }
 
 /* ============================================================
-   responsive
+   small refinements for narrow / short screens
    ============================================================ */
-@media (max-width: 1023px) {
-  .chapter-grid,
-  .chapter-grid--wide-right {
-    grid-template-columns: 1fr;
-    gap: clamp(16px, 3vh, 28px);
-    justify-items: center;
-  }
-  .hero-block { order: -1; }
-  .panel { width: min(100%, 560px); max-width: calc(100vw - 2 * var(--pad)); }
-  .hero-line { font-size: clamp(2.4rem, 8.5vw, 4.6rem); }
-  :root { --bar-h: clamp(90px, 16vh, 170px); }
-  .hud-tr, .hud-bl { display: none; }
-}
-
 @media (max-width: 600px) {
-  .panel--left .panel-body { display: none; }
-  .xp-org { display: none; }
-  .hero-line { white-space: normal; text-align: center; font-size: 2.5rem; }
   :root { --pad: 16px; }
-}
-
-/* short viewports (landscape phones, small laptops) */
-@media (max-height: 620px) {
-  :root { --bar-h: clamp(80px, 22vh, 150px); }
-  .hero-line { font-size: clamp(2.6rem, 8vw, 5.5rem); }
-  .panel { padding: 14px 16px; }
-  .xp { padding: 0.35em 0; }
+  .xp-org { display: none; }
 }
 
 /* ============================================================

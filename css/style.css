@@ -150,10 +150,10 @@ b  { font-weight: 650; }
 .logo-scroll { color: var(--ink-faint); }
 
 .logo-tagline {
-  font-size: clamp(1.05rem, 1.7vw, 1.7rem); font-weight: 500; line-height: 1.35;
-  text-align: center; color: var(--ink-soft); max-width: 26ch; letter-spacing: -0.005em;
+  font-size: clamp(0.78rem, 1.02vw, 1rem); font-weight: 450; line-height: 1.4;
+  text-align: center; color: var(--ink-faint); max-width: 40ch; letter-spacing: 0.01em;
 }
-.logo-tagline em { color: var(--accent-deep); font-weight: 650; }
+.logo-tagline em { color: var(--accent-deep); font-weight: 600; }
 
 /* ---------- tally strokes — the mark's own strokes ---------- */
 .tally { position: relative; width: calc(305 * var(--ms)); height: calc(286 * var(--ms)); flex-shrink: 0; }
@@ -260,7 +260,7 @@ b  { font-weight: 650; }
   }
 
   .logo-meta-wrap { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-50%); }
-  .chapter--logo .logo-tagline { position: absolute; left: 50%; top: 15vh; transform: translateX(-50%); max-width: 34ch; }
+  .chapter--logo .logo-tagline { position: absolute; left: 50%; top: 16vh; transform: translateX(-50%); max-width: none; white-space: nowrap; }
 
   .tally { position: absolute; left: var(--rail-x); top: 50%; transform: translateY(-50%); }
 

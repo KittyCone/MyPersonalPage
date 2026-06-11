@@ -46,7 +46,7 @@
 
   var pos = 0, target = 0;
   var enhanced = false, rafId = null, settled = false;
-  var lastInput = 0, hudShown = -1, seg = null;
+  var lastInput = 0, hudShown = -1, seg = null, lastCounted = -1;
 
   /* ---------- geometry ---------- */
   function rect(el) { return el.getBoundingClientRect(); }
@@ -71,7 +71,7 @@
     var bars = tallyBars(sec); return bars[0].left + bars[0].w;
   }
   function heroRight(sec) { var h = sec.querySelector('.hero-line'); return h ? rect(h).right : 0; }
-  function panelsOf(sec) { return [].slice.call(sec.querySelectorAll('.panel, .logo-meta-wrap')); }
+  function panelsOf(sec) { return [].slice.call(sec.querySelectorAll('.metrics, .logo-meta-wrap')); }
 
   function syncHud(index) {
     if (index === hudShown) return;
@@ -168,6 +168,28 @@
     });
     block.style.opacity = '0';
     syncHud(idx);
+    countUp(idx);
+  }
+
+  /* count-up flourish on arrival: animate .m-num from 0 to its value */
+  function fmtNum(v, dec) { return dec ? v.toFixed(dec) : '' + Math.round(v); }
+  function countUp(idx) {
+    if (idx === lastCounted) return;
+    lastCounted = idx;
+    var nums = sections[idx].querySelectorAll('.m-num[data-to]');
+    [].forEach.call(nums, function (el) {
+      var to = parseFloat(el.dataset.to);
+      if (isNaN(to)) return;
+      var dec = parseInt(el.dataset.decimals || '0', 10);
+      var t0 = performance.now(), D = 560;
+      (function step(now) {
+        var k = Math.max(0, Math.min(1, (now - t0) / D));
+        var e = 1 - Math.pow(1 - k, 3);
+        el.textContent = fmtNum(to * e, dec);
+        if (k < 1) requestAnimationFrame(step);
+        else el.textContent = fmtNum(to, dec);
+      })(performance.now());
+    });
   }
 
   /* ---------- per-frame render from `pos` ---------- */
@@ -183,7 +205,9 @@
     }
     var ct = frac * MASTER;
     seg.anims.forEach(function (an) { an.currentTime = ct; });
-    syncHud(frac < 0.5 ? a : b);
+    var dom = frac < 0.5 ? a : b;
+    syncHud(dom);
+    countUp(dom); // counts once per arrival (guarded); fires as the chapter reveals
   }
 
   /* ---------- ambient: cursor follow, light wash, scroll parallax ---------- */
@@ -267,7 +291,7 @@
       docEl.classList.add('js-enhanced');
       window.scrollTo(0, 0);
       pos = target = mod(Math.round(pos));
-      seg = null; settled = false; hudShown = -1;
+      seg = null; settled = false; hudShown = -1; lastCounted = -1;
       cursorOn = finePointer.matches;
       document.body.classList.toggle('cursor-on', cursorOn);
       startLoop();

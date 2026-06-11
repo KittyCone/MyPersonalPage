@@ -40,11 +40,53 @@
        that rides it — exits left / new one enters from the bottom on flip -->
   <div class="navline" aria-hidden="true">
     <svg class="navline-svg" preserveAspectRatio="none"><path id="navline-path"></path></svg>
-    <div class="navitem" data-index="0"></div>
-    <div class="navitem" data-index="1"></div>
-    <div class="navitem" data-index="2"></div>
-    <div class="navitem" data-index="3"></div>
-    <div class="navitem" data-index="4"></div>
+
+    <!-- 01 About — professional portrait (drop assets/amy-portrait.jpg) -->
+    <div class="navitem navitem--photo" data-chapter="1" data-slot="0" data-count="1">
+      <div class="navitem-photo"></div>
+      <span class="navitem-cap mono">PORTRAIT</span>
+    </div>
+
+    <!-- 02 Work — three past roles -->
+    <div class="navitem navitem--card" data-chapter="2" data-slot="2" data-count="3">
+      <div class="navitem-inner"><b>Project &amp; Comms</b><span>Hefei Alpha Technology</span><span class="navitem-m">reporting +20%</span></div>
+    </div>
+    <div class="navitem navitem--card" data-chapter="2" data-slot="1" data-count="3">
+      <div class="navitem-inner"><b>Banking Intern</b><span>China Everbright Bank</span><span class="navitem-m">120+ stmts / day</span></div>
+    </div>
+    <div class="navitem navitem--card" data-chapter="2" data-slot="0" data-count="3">
+      <div class="navitem-inner"><b>Customer Engagement</b><span>New Oriental</span><span class="navitem-m">engagement +20%</span></div>
+    </div>
+
+    <!-- 03 Study — Singapore / France / China (top → bottom) -->
+    <div class="navitem navitem--flag" data-chapter="3" data-slot="2" data-count="3">
+      <svg class="navitem-flag" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="30" height="20" fill="#fff"/><rect width="30" height="10" fill="#ED2939"/>
+        <circle cx="6" cy="5" r="3.2" fill="#fff"/><circle cx="7.6" cy="5" r="3.2" fill="#ED2939"/>
+        <g fill="#fff"><circle cx="9.6" cy="2.7" r="0.7"/><circle cx="11.1" cy="4.4" r="0.7"/><circle cx="11.1" cy="6.4" r="0.7"/><circle cx="9.6" cy="7.6" r="0.7"/><circle cx="8.5" cy="5.2" r="0.7"/></g>
+      </svg>
+      <span class="navitem-cap mono">SG · SINGAPORE</span>
+    </div>
+    <div class="navitem navitem--flag" data-chapter="3" data-slot="1" data-count="3">
+      <svg class="navitem-flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/>
+      </svg>
+      <span class="navitem-cap mono">FR · RENNES SB</span>
+    </div>
+    <div class="navitem navitem--flag" data-chapter="3" data-slot="0" data-count="3">
+      <svg class="navitem-flag" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="30" height="20" fill="#DE2910"/>
+        <g fill="#FFDE00"><polygon points="5,2.4 5.9,5.2 8.8,5.2 6.4,7 7.3,9.8 5,8.1 2.7,9.8 3.6,7 1.2,5.2 4.1,5.2"/>
+        <circle cx="9.5" cy="2" r="0.8"/><circle cx="11.2" cy="3.8" r="0.8"/><circle cx="11.2" cy="6.2" r="0.8"/><circle cx="9.5" cy="8" r="0.8"/></g>
+      </svg>
+      <span class="navitem-cap mono">CN · ZHEJIANG WANLI</span>
+    </div>
+
+    <!-- 04 Contact — LinkedIn -->
+    <a class="navitem navitem--link" data-chapter="4" data-slot="0" data-count="1"
+       href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener" data-cursor>
+      <div class="navitem-inner"><span class="navitem-k mono">LINKEDIN ↗</span><b>in / liuqibaiyue<br>0512</b></div>
+    </a>
   </div>
 
   <!-- Transition layer: the leftmost stroke, extended -->
@@ -93,10 +135,6 @@
             <span class="metric-fig">SGP</span>
             <span class="metric-cap mono">Singapore · on-site<br>open to relocate</span>
           </div>
-          <div class="metric is-accent">
-            <span class="metric-fig">3.33</span>
-            <span class="metric-cap mono">BSc Finance GPA<br>/ 4 · Zhejiang Wanli</span>
-          </div>
         </div>
       </div>
     </section>
@@ -109,20 +147,17 @@
         <h2 class="hero-line" id="h-exp">Work</h2>
       </div>
 
+      <!-- TODO: Amy to supply current-role KPIs; past roles now live in the left cards -->
       <div class="metrics">
-        <p class="lead">Sales Consultant · SAP <span class="lead-tag mono">NOW</span> &nbsp;@ Econflo Systems, Singapore.</p>
+        <p class="lead">Currently <em>Sales Consultant · SAP</em> <span class="lead-tag mono">NOW</span> @ Econflo Systems, Singapore — consultative enterprise sales built on finance literacy.</p>
         <div class="metric-row">
           <div class="metric is-accent">
-            <span class="metric-fig"><span class="m-pre">+</span><span class="m-num" data-to="20">20</span><span class="m-suf">%</span></span>
-            <span class="metric-cap mono">reporting turnaround<br>Hefei Alpha Technology</span>
+            <span class="metric-fig">SAP</span>
+            <span class="metric-cap mono">enterprise solutions<br>presales · advisory</span>
           </div>
           <div class="metric">
-            <span class="metric-fig"><span class="m-num" data-to="120">120</span><span class="m-suf">+</span></span>
-            <span class="metric-cap mono">statements / day<br>China Everbright Bank</span>
-          </div>
-          <div class="metric">
-            <span class="metric-fig"><span class="m-num" data-to="4">4</span></span>
-            <span class="metric-cap mono">roles · 3 cities<br>banking → enterprise SAP</span>
+            <span class="metric-fig">B2B</span>
+            <span class="metric-cap mono">consultative sales<br>finance → client side</span>
           </div>
         </div>
       </div>
@@ -168,21 +203,13 @@
       </div>
 
       <div class="metrics">
-        <p class="lead">Open to <em>SAP</em>, <em>enterprise sales</em> &amp; finance-driven roles.</p>
+        <p class="lead">Open to <em>Sales</em>, <em>Operations</em> &amp; financial / marketing-driven roles.</p>
         <div class="metric-row">
-          <div class="metric">
-            <span class="metric-fig">SGP</span>
-            <span class="metric-cap mono">Singapore · on-site<br>01°17′N 103°51′E</span>
-          </div>
           <div class="metric is-accent">
             <span class="metric-fig">OPEN</span>
-            <span class="metric-cap mono">responding<br>usually within a day</span>
+            <span class="metric-cap mono">responding · usually within a day<br>LinkedIn → on the left</span>
           </div>
         </div>
-        <a class="contact-cta" href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener" data-cursor>
-          <span class="mono">IN / LIUQIBAIYUE0512</span>
-          <span class="contact-cta-arrow" aria-hidden="true">→</span>
-        </a>
       </div>
     </section>
 

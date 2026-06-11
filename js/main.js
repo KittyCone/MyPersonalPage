@@ -79,7 +79,7 @@
     if (index === hudShown) return;
     hudShown = index;
     dots.forEach(function (d, i) { d.classList.toggle('is-on', i === index); });
-    navitems.forEach(function (it, i) { it.classList.toggle('is-active', i === index); });
+    navitems.forEach(function (it) { it.classList.toggle('is-active', +it.dataset.chapter === index); });
     if (hudIndex) hudIndex.textContent = index < 10 ? '0' + index : '' + index;
     if (hudHint) hudHint.style.opacity = index === 0 ? '1' : '0.4';
     if (live) live.textContent = sections[index].dataset.title || '';
@@ -226,41 +226,39 @@
     }
     root.style.setProperty('--par', (pos * -52).toFixed(1) + 'px');
 
-    /* parallelograms ride the nav line: active sits mid-path (t=0.5),
-       the next waits below screen (t=0), the previous has exited left (t=1) */
+    /* parallelograms ride the straight nav line: each chapter's set sits
+       around the active point (t=0.5), the next set waits below the screen,
+       the previous has slid up-and-out past the top-left. Items are skewed
+       parallel to the line and offset to its right so the line stays clear. */
     if (navitems.length) {
-      var p = navPoints();
-      navitems.forEach(function (it, i) {
-        var d = pos - i; d -= N * Math.round(d / N);     // nearest wrapped delta
-        var t = 0.5 + d * 0.5;
-        if (t <= 0.012 || t >= 0.988) { it.style.opacity = '0'; return; }
-        var xy = navBez(t, p);
+      var l = navLine(), a = navSkewDeg(l);
+      navitems.forEach(function (it) {
+        var c = +it.dataset.chapter, k = +it.dataset.slot, K = +it.dataset.count || 1;
+        var d = pos - c; d -= N * Math.round(d / N);            // nearest wrapped delta
+        var t = 0.5 + (k - (K - 1) / 2) * 0.14 + d * 0.80;
+        if (t < -0.3 || t > 1.3) { it.style.opacity = '0'; return; }
+        var pt = navAt(t, l);
+        var cx = pt[0] + it.offsetWidth / 2 + 20, cy = pt[1];
         it.style.opacity = '1';
-        it.style.transform = 'translate(' + (xy[0] - it.offsetWidth / 2).toFixed(1) + 'px,' +
-          (xy[1] - it.offsetHeight / 2).toFixed(1) + 'px) skewX(-8deg)';
+        it.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) +
+          'px) translate(-50%,-50%) skewX(' + a.toFixed(2) + 'deg)';
       });
     }
   }
 
-  /* nav line geometry: a cubic Bezier from below the viewport (entry),
-     up through a left-of-center active point, out past the left edge */
-  function navPoints() {
+  /* straight nav line: from below the viewport (entry) to off the top-left */
+  function navLine() {
     var W = window.innerWidth, H = window.innerHeight;
-    return {
-      S: [0.30 * W, 1.12 * H], C1: [0.16 * W, 0.66 * H],
-      C2: [0.12 * W, 0.26 * H], E: [-0.10 * W, 0.05 * H]
-    };
+    return { S: [0.26 * W, 1.12 * H], E: [-0.02 * W, -0.10 * H] };
   }
-  function navBez(t, p) {
-    var u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
-    return [a * p.S[0] + b * p.C1[0] + c * p.C2[0] + d * p.E[0],
-            a * p.S[1] + b * p.C1[1] + c * p.C2[1] + d * p.E[1]];
-  }
+  function navAt(t, l) { return [l.S[0] + (l.E[0] - l.S[0]) * t, l.S[1] + (l.E[1] - l.S[1]) * t]; }
+  function navSkewDeg(l) { return Math.atan2(l.S[0] - l.E[0], l.S[1] - l.E[1]) * 180 / Math.PI; }
   function drawNavLine() {
     if (!navPathEl) return;
-    var p = navPoints();
-    navPathEl.setAttribute('d', 'M ' + p.S[0] + ' ' + p.S[1] + ' C ' + p.C1[0] + ' ' + p.C1[1] +
-      ' ' + p.C2[0] + ' ' + p.C2[1] + ' ' + p.E[0] + ' ' + p.E[1]);
+    var l = navLine();
+    navPathEl.setAttribute('d', 'M ' + l.S[0] + ' ' + l.S[1] + ' L ' + l.E[0] + ' ' + l.E[1]);
+    var nav = document.querySelector('.navline');
+    if (nav) nav.style.setProperty('--nsk', navSkewDeg(l).toFixed(2) + 'deg');
   }
 
   /* ---------- main loop ---------- */
@@ -410,6 +408,14 @@
     dot.addEventListener('click', function () {
       var idx = parseInt(dot.dataset.index, 10);
       if (!isNaN(idx)) goToIndex(idx);
+    });
+  });
+
+  /* nav items jump to their chapter (links open natively) */
+  navitems.forEach(function (it) {
+    if (it.tagName !== 'A') it.addEventListener('click', function () {
+      var c = parseInt(it.dataset.chapter, 10);
+      if (!isNaN(c)) goToIndex(c);
     });
   });
 

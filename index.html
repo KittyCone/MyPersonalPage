@@ -44,7 +44,6 @@
     <!-- 01 About — professional portrait (drop assets/amy-portrait.jpg) -->
     <div class="navitem navitem--photo" data-chapter="1" data-slot="0" data-count="1">
       <div class="navitem-photo"></div>
-      <span class="navitem-cap mono">PORTRAIT</span>
     </div>
 
     <!-- 02 Work — three past roles -->
@@ -58,34 +57,26 @@
       <div class="navitem-inner"><b>Customer Engagement</b><span>New Oriental</span><span class="navitem-m">engagement +20%</span></div>
     </div>
 
-    <!-- 03 Study — Singapore / France / China (top → bottom) -->
-    <div class="navitem navitem--flag" data-chapter="3" data-slot="2" data-count="3">
-      <svg class="navitem-flag" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">
-        <rect width="30" height="20" fill="#fff"/><rect width="30" height="10" fill="#ED2939"/>
-        <circle cx="6" cy="5" r="3.2" fill="#fff"/><circle cx="7.6" cy="5" r="3.2" fill="#ED2939"/>
-        <g fill="#fff"><circle cx="9.6" cy="2.7" r="0.7"/><circle cx="11.1" cy="4.4" r="0.7"/><circle cx="11.1" cy="6.4" r="0.7"/><circle cx="9.6" cy="7.6" r="0.7"/><circle cx="8.5" cy="5.2" r="0.7"/></g>
-      </svg>
-      <span class="navitem-cap mono">SG · SINGAPORE</span>
+    <!-- 03 Study — country codes in flag colours, no frame (top → bottom: SG / FR / CN) -->
+    <div class="navitem navitem--code" data-chapter="3" data-slot="2" data-count="3">
+      <div class="navitem-inner"><span class="code-fig" style="--cc:#E23744">SGP</span><span class="code-cap mono">Singapore · base</span></div>
     </div>
-    <div class="navitem navitem--flag" data-chapter="3" data-slot="1" data-count="3">
-      <svg class="navitem-flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true">
-        <rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/>
-      </svg>
-      <span class="navitem-cap mono">FR · RENNES SB</span>
+    <div class="navitem navitem--code" data-chapter="3" data-slot="1" data-count="3">
+      <div class="navitem-inner"><span class="code-fig" style="--cc:#0B4EA2">FRA</span><span class="code-cap mono">Rennes SB · MSc</span></div>
     </div>
-    <div class="navitem navitem--flag" data-chapter="3" data-slot="0" data-count="3">
-      <svg class="navitem-flag" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">
-        <rect width="30" height="20" fill="#DE2910"/>
-        <g fill="#FFDE00"><polygon points="5,2.4 5.9,5.2 8.8,5.2 6.4,7 7.3,9.8 5,8.1 2.7,9.8 3.6,7 1.2,5.2 4.1,5.2"/>
-        <circle cx="9.5" cy="2" r="0.8"/><circle cx="11.2" cy="3.8" r="0.8"/><circle cx="11.2" cy="6.2" r="0.8"/><circle cx="9.5" cy="8" r="0.8"/></g>
-      </svg>
-      <span class="navitem-cap mono">CN · ZHEJIANG WANLI</span>
+    <div class="navitem navitem--code" data-chapter="3" data-slot="0" data-count="3">
+      <div class="navitem-inner"><span class="code-fig" style="--cc:#C8102E">CHN</span><span class="code-cap mono">Zhejiang Wanli · BSc</span></div>
     </div>
 
     <!-- 04 Contact — LinkedIn -->
     <a class="navitem navitem--link" data-chapter="4" data-slot="0" data-count="1"
-       href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener" data-cursor>
-      <div class="navitem-inner"><span class="navitem-k mono">LINKEDIN ↗</span><b>in / liuqibaiyue<br>0512</b></div>
+       href="https://www.linkedin.com/in/liuqibaiyue0512/" target="_blank" rel="noopener" data-cursor
+       aria-label="LinkedIn — in/liuqibaiyue0512">
+      <div class="navitem-inner">
+        <svg class="li-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.25 8h4.5v15H.25V8zM8 8h4.31v2.05h.06c.6-1.14 2.07-2.34 4.26-2.34 4.56 0 5.4 3 5.4 6.9V23h-4.5v-6.5c0-1.55-.03-3.55-2.16-3.55-2.16 0-2.49 1.69-2.49 3.44V23H8V8z"/></svg>
+        <b>in/liuqibaiyue0512</b>
+        <span class="li-go mono">CONNECT ↗</span>
+      </div>
     </a>
   </div>
 
@@ -207,7 +198,7 @@
         <div class="metric-row">
           <div class="metric is-accent">
             <span class="metric-fig">OPEN</span>
-            <span class="metric-cap mono">responding · usually within a day<br>LinkedIn → on the left</span>
+            <span class="metric-cap mono">responding<br>usually within a day</span>
           </div>
         </div>
       </div>

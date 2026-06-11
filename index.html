@@ -34,15 +34,17 @@
         <button class="hud-dot" data-index="4" data-cursor aria-label="Contact"></button>
       </div>
     </nav>
-    <nav class="railnav" aria-label="Chapter index">
-      <span class="railnav-line" aria-hidden="true"></span>
-      <span class="railnav-cursor" id="railnav-cursor" aria-hidden="true"></span>
-      <button class="railnav-item is-on" data-index="0" data-cursor><span class="rn-idx mono">00</span><span class="rn-name mono">INTRO</span></button>
-      <button class="railnav-item" data-index="1" data-cursor><span class="rn-idx mono">01</span><span class="rn-name mono">ABOUT</span></button>
-      <button class="railnav-item" data-index="2" data-cursor><span class="rn-idx mono">02</span><span class="rn-name mono">WORK</span></button>
-      <button class="railnav-item" data-index="3" data-cursor><span class="rn-idx mono">03</span><span class="rn-name mono">STUDY</span></button>
-      <button class="railnav-item" data-index="4" data-cursor><span class="rn-idx mono">04</span><span class="rn-name mono">HELLO</span></button>
-    </nav>
+  </div>
+
+  <!-- Left navigation line: a dashed guide path with a parallelogram item
+       that rides it — exits left / new one enters from the bottom on flip -->
+  <div class="navline" aria-hidden="true">
+    <svg class="navline-svg" preserveAspectRatio="none"><path id="navline-path"></path></svg>
+    <div class="navitem" data-index="0"></div>
+    <div class="navitem" data-index="1"></div>
+    <div class="navitem" data-index="2"></div>
+    <div class="navitem" data-index="3"></div>
+    <div class="navitem" data-index="4"></div>
   </div>
 
   <!-- Transition layer: the leftmost stroke, extended -->

@@ -28,8 +28,8 @@
   var hudIndex = document.getElementById('hud-index');
   var hudHint = document.getElementById('hud-hint');
   var dots = [].slice.call(document.querySelectorAll('.hud-dot'));
-  var railItems = [].slice.call(document.querySelectorAll('.railnav-item'));
-  var railCursor = document.getElementById('railnav-cursor');
+  var navitems = [].slice.call(document.querySelectorAll('.navitem'));
+  var navPathEl = document.getElementById('navline-path');
   var root = document.documentElement;
   var cursorEl = document.getElementById('cursor');
   var finePointer = matchMedia('(pointer: fine)');
@@ -79,7 +79,7 @@
     if (index === hudShown) return;
     hudShown = index;
     dots.forEach(function (d, i) { d.classList.toggle('is-on', i === index); });
-    railItems.forEach(function (it, i) { it.classList.toggle('is-on', i === index); });
+    navitems.forEach(function (it, i) { it.classList.toggle('is-active', i === index); });
     if (hudIndex) hudIndex.textContent = index < 10 ? '0' + index : '' + index;
     if (hudHint) hudHint.style.opacity = index === 0 ? '1' : '0.4';
     if (live) live.textContent = sections[index].dataset.title || '';
@@ -226,14 +226,41 @@
     }
     root.style.setProperty('--par', (pos * -52).toFixed(1) + 'px');
 
-    /* glide the progress-axis cursor along the chapter ticks */
-    if (railCursor && railItems.length) {
-      var f = ((pos % N) + N) % N;
-      var i0 = Math.floor(f) % N, i1 = (i0 + 1) % N, fr = f - Math.floor(f);
-      var c0 = railItems[i0].offsetTop + railItems[i0].offsetHeight / 2;
-      var c1 = railItems[i1].offsetTop + railItems[i1].offsetHeight / 2;
-      railCursor.style.transform = 'translateY(' + (c0 + (c1 - c0) * fr).toFixed(1) + 'px)';
+    /* parallelograms ride the nav line: active sits mid-path (t=0.5),
+       the next waits below screen (t=0), the previous has exited left (t=1) */
+    if (navitems.length) {
+      var p = navPoints();
+      navitems.forEach(function (it, i) {
+        var d = pos - i; d -= N * Math.round(d / N);     // nearest wrapped delta
+        var t = 0.5 + d * 0.5;
+        if (t <= 0.012 || t >= 0.988) { it.style.opacity = '0'; return; }
+        var xy = navBez(t, p);
+        it.style.opacity = '1';
+        it.style.transform = 'translate(' + (xy[0] - it.offsetWidth / 2).toFixed(1) + 'px,' +
+          (xy[1] - it.offsetHeight / 2).toFixed(1) + 'px) skewX(-8deg)';
+      });
     }
+  }
+
+  /* nav line geometry: a cubic Bezier from below the viewport (entry),
+     up through a left-of-center active point, out past the left edge */
+  function navPoints() {
+    var W = window.innerWidth, H = window.innerHeight;
+    return {
+      S: [0.30 * W, 1.12 * H], C1: [0.16 * W, 0.66 * H],
+      C2: [0.12 * W, 0.26 * H], E: [-0.10 * W, 0.05 * H]
+    };
+  }
+  function navBez(t, p) {
+    var u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+    return [a * p.S[0] + b * p.C1[0] + c * p.C2[0] + d * p.E[0],
+            a * p.S[1] + b * p.C1[1] + c * p.C2[1] + d * p.E[1]];
+  }
+  function drawNavLine() {
+    if (!navPathEl) return;
+    var p = navPoints();
+    navPathEl.setAttribute('d', 'M ' + p.S[0] + ' ' + p.S[1] + ' C ' + p.C1[0] + ' ' + p.C1[1] +
+      ' ' + p.C2[0] + ' ' + p.C2[1] + ' ' + p.E[0] + ' ' + p.E[1]);
   }
 
   /* ---------- main loop ---------- */
@@ -306,6 +333,7 @@
       seg = null; settled = false; hudShown = -1; lastCounted = -1;
       cursorOn = finePointer.matches;
       document.body.classList.toggle('cursor-on', cursorOn);
+      drawNavLine();
       startLoop();
     } else {
       stopLoop();
@@ -335,7 +363,7 @@
   window.addEventListener('resize', function () {
     if (!enhanced) return;
     clearTimeout(resizeT);
-    resizeT = setTimeout(function () { seg = null; }, 100); // force geometry rebuild
+    resizeT = setTimeout(function () { seg = null; drawNavLine(); }, 100); // force geometry rebuild
   });
 
   /* wheel — accumulate into target, glide handled by the loop */
@@ -377,10 +405,10 @@
     }
   });
 
-  /* HUD dots + left progress axis */
-  dots.concat(railItems).forEach(function (el) {
-    el.addEventListener('click', function () {
-      var idx = parseInt(el.dataset.index, 10);
+  /* HUD dots */
+  dots.forEach(function (dot) {
+    dot.addEventListener('click', function () {
+      var idx = parseInt(dot.dataset.index, 10);
       if (!isNaN(idx)) goToIndex(idx);
     });
   });
